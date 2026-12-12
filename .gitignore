@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/venv/
+venv/
+.venv/
+
+# Next.js build & cache
+.next/
+frontend/.next/
+frontend/out/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+backend/.env
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+backend/*.db
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
