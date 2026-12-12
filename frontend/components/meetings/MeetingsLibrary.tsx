@@ -435,7 +435,7 @@ export function MeetingsLibrary() {
           <div className="ff-card overflow-hidden">
             {groupedMeetings.map((group) => (
               <div key={group.label}>
-                <div className="sticky top-14 z-10 border-b border-[var(--ff-border)] bg-[var(--ff-section)]/95 px-5 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ff-muted)] backdrop-blur">
+                <div className="border-b border-[var(--ff-border)] bg-[var(--ff-section)] px-5 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ff-muted)]">
                   {group.label} · {group.items.length}
                 </div>
                 <div className={loading ? "opacity-60 transition-opacity" : ""}>
