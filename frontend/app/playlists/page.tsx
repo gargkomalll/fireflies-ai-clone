@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FolderKanban, Pause, Play, Sparkles, User } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -14,6 +14,8 @@ const PLAYLISTS = [
     clips: 8,
     duration: "6m 40s",
     desc: "Top pain points and workflow wins clipped from onboarding calls.",
+    sampleQuote:
+      "Our customer success team has three enterprise champions willing to co-host a live workflow webinar in November, and teams love tagging meetings by client name.",
   },
   {
     id: 2,
@@ -23,6 +25,8 @@ const PLAYLISTS = [
     clips: 5,
     duration: "4m 15s",
     desc: "Key technical trade-offs from Sprint Planning and Architecture Review.",
+    sampleQuote:
+      "Transcript ingestion p95 latency dropped from 1.8 seconds down to 410 milliseconds, and SQLite foreign keys pragma ensures clean cascade deletion.",
   },
   {
     id: 3,
@@ -32,11 +36,48 @@ const PLAYLISTS = [
     clips: 6,
     duration: "5m 10s",
     desc: "Shareable 45-second soundbites summarizing Q4 KPIs.",
+    sampleQuote:
+      "After shipping the simplified three-step onboarding checklist, day-one activation jumped from 42 percent to 54 percent across new workspaces.",
   },
 ];
 
 export default function PlaylistsPage() {
   const [playingId, setPlayingId] = useState<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const handleTogglePlay = (pl: (typeof PLAYLISTS)[number]) => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    if (playingId === pl.id) {
+      setPlayingId(null);
+      return;
+    }
+
+    setPlayingId(pl.id);
+
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      const synth = window.speechSynthesis;
+      const utter = new SpeechSynthesisUtterance(pl.sampleQuote);
+      const voices = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith("en"));
+      if (voices.length > 0) {
+        utter.voice = voices[pl.id % voices.length];
+      }
+      utter.rate = 1;
+      utter.volume = 0.95;
+      utter.onend = () => setPlayingId((cur) => (cur === pl.id ? null : cur));
+      utter.onerror = () => setPlayingId((cur) => (cur === pl.id ? null : cur));
+      synth.speak(utter);
+    }
+  };
 
   return (
     <AppShell title="Soundbites & Playlists">
@@ -45,7 +86,7 @@ export default function PlaylistsPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C5CE7]/15 px-2.5 py-0.5 text-xs font-semibold text-[#6C5CE7] dark:bg-white/10 dark:text-[#C4B5FD]">
               <Sparkles className="h-3.5 w-3.5" />
-              Soundbite Reels · Coming Soon
+              Soundbite Reels · Interactive Voice Preview
             </span>
             <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
               Soundbites &amp; Playlists
@@ -109,7 +150,7 @@ export default function PlaylistsPage() {
 
                 <button
                   type="button"
-                  onClick={() => setPlayingId(isPlaying ? null : pl.id)}
+                  onClick={() => handleTogglePlay(pl)}
                   className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all ${
                     isPlaying
                       ? "ff-btn-primary"
