@@ -109,8 +109,8 @@ export function TranscriptPanel({
   const currentMatchId = matchedIds.length > 0 ? matchedIds[matchCursor] : null;
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="border-b border-slate-100 p-3.5 dark:border-slate-800">
+    <div className="ff-card flex flex-col overflow-hidden">
+      <div className="border-b border-slate-200 p-3.5 dark:border-white/[0.08]">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <SearchBar
             value={searchQuery}

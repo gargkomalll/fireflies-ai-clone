@@ -54,19 +54,20 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
           onClick={onClose}
         />
       )}
+      {/* Deep midnight-navy left rail (#0E1532) in light mode, deeper #070911 in dark mode */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white/95 backdrop-blur-xl transition-transform duration-200 dark:border-white/[0.08] dark:bg-[#0A0A0C]/95 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/[0.08] bg-[#0E1532] text-white transition-transform duration-200 dark:border-white/[0.07] dark:bg-[#070911] lg:static lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4 dark:border-white/[0.08]">
+        <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-4">
           <Link href="/" onClick={onClose} className="flex items-center gap-2.5">
             <FirefliesLogoMark className="h-6 w-6" />
             <div className="leading-tight">
-              <span className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-50">
+              <span className="text-[15px] font-bold tracking-tight text-white">
                 fireflies
               </span>
-              <span className="ml-0.5 text-[11px] font-semibold text-[#6C5CE7]">
+              <span className="ml-0.5 text-[11px] font-semibold text-[#C4B5FD]">
                 .ai
               </span>
             </div>
@@ -75,7 +76,7 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 lg:hidden dark:text-slate-400 dark:hover:bg-white/[0.06]"
+            className="rounded-lg p-1 text-[#C7D2FE] hover:bg-white/10 lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -88,13 +89,13 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
               onClose();
               onOpenGlobalSearch();
             }}
-            className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-[#F1F3F9] px-3 py-2 text-xs text-slate-600 transition-colors hover:border-[#6C5CE7]/50 hover:bg-white dark:border-white/[0.09] dark:bg-[#181822] dark:text-slate-300 dark:hover:bg-[#1e1e2b]"
+            className="flex w-full items-center justify-between rounded-lg border border-white/[0.1] bg-white/[0.06] px-3 py-2 text-xs text-[#C7D2FE] transition-colors hover:border-[#7C5DFA]/60 hover:bg-white/[0.1]"
           >
             <span className="flex items-center gap-2">
-              <Search className="h-3.5 w-3.5 text-[#6C5CE7]" />
+              <Search className="h-3.5 w-3.5 text-[#C4B5FD]" />
               Quick Search
             </span>
-            <kbd className="rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 ring-1 ring-slate-200 dark:bg-[#0A0A0C] dark:text-slate-400 dark:ring-white/10">
+            <kbd className="rounded bg-black/30 px-1.5 py-0.5 text-[10px] font-medium text-[#C7D2FE] ring-1 ring-white/15">
               ⌘K
             </kbd>
           </button>
@@ -109,17 +110,15 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                className={`group flex items-center gap-2.5 rounded-xl border px-3 py-2 text-sm font-medium transition-all ${
+                className={`group flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all ${
                   active
-                    ? "border-[#6C5CE7]/25 bg-[#6C5CE7]/10 text-[#6C5CE7] dark:border-[#6C5CE7]/30 dark:bg-[#6C5CE7]/15 dark:text-[#A78BFA]"
-                    : "border-transparent text-slate-700 hover:bg-[#F1F3F9] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#181822] dark:hover:text-white"
+                    ? "bg-[#7C5DFA] text-white shadow-[0_4px_16px_rgba(124,93,250,0.4)]"
+                    : "text-[#C7D2FE] hover:bg-white/[0.07] hover:text-white"
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    active
-                      ? "text-[#6C5CE7] dark:text-[#A78BFA]"
-                      : "text-slate-500 group-hover:text-[#6C5CE7] dark:text-slate-400"
+                    active ? "text-white" : "text-[#A5B4FC] group-hover:text-white"
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -128,16 +127,16 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
           })}
         </nav>
 
-        <div className="border-t border-slate-200 p-3 dark:border-white/[0.08]">
-          <div className="flex items-center gap-2.5 rounded-xl bg-[#F1F3F9] px-2.5 py-2 dark:bg-[#121218]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#6C5CE7] to-[#4F46E5] text-xs font-semibold text-white">
+        <div className="border-t border-white/[0.08] p-3">
+          <div className="flex items-center gap-2.5 rounded-xl bg-white/[0.06] px-2.5 py-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#7C5DFA] text-xs font-semibold text-white">
               KG
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <p className="truncate text-xs font-semibold text-white">
                 Komal Garg
               </p>
-              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="truncate text-[11px] text-[#C7D2FE]">
                 Pro Workspace
               </p>
             </div>

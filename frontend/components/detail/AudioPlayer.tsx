@@ -43,7 +43,7 @@ export function AudioPlayer({
   const pct = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="ff-card p-4">
       {activeRange && (
         <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-200">
           <span className="flex items-center gap-1.5 truncate">
@@ -108,13 +108,17 @@ export function AudioPlayer({
         </div>
 
         <div className="flex items-center gap-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-rose-600 dark:text-rose-400">
+            <span className={`h-1.5 w-1.5 rounded-full bg-rose-500 ${isPlaying ? "animate-ping" : ""}`} />
+            REC
+          </span>
           {activeSpeaker && (
-            <span className="hidden sm:inline-flex items-center gap-2 rounded-full border border-brand-200/70 bg-brand-50 px-2.5 py-1 text-[11px] font-medium text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-200">
+            <span className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#7C5DFA]/30 bg-[#7C5DFA]/10 px-2.5 py-1 text-[11px] font-medium text-[#7C5DFA] dark:text-[#C4B5FD]">
               <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
                 {[0, 1, 2, 3].map((bar) => (
                   <span
                     key={bar}
-                    className={`w-[2px] rounded-full bg-brand-500 transition-all ${
+                    className={`w-[2px] rounded-full bg-[#7C5DFA] transition-all ${
                       isPlaying ? "h-3.5 animate-eq-bar" : "h-1.5 opacity-60"
                     }`}
                     style={{ animationDelay: `${bar * 0.14}s` }}
@@ -166,13 +170,27 @@ export function AudioPlayer({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-2">
-        <div className="relative flex h-5 flex-1 items-center">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-            <div
-              className="h-full rounded-full bg-brand-600 transition-[width] duration-75"
-              style={{ width: `${pct}%` }}
-            />
+      {/* Violet waveform scrubber pill */}
+      <div className="mt-3 flex items-center gap-2 rounded-full border border-slate-200 bg-[#F1F3F9] px-3 py-1.5 dark:border-white/10 dark:bg-[#191D30]">
+        <div className="relative flex h-6 flex-1 items-center">
+          <div className="flex h-full w-full items-center gap-[3px]" aria-hidden="true">
+            {Array.from({ length: 44 }).map((_, idx) => {
+              const barPct = ((idx + 1) / 44) * 100;
+              const filled = barPct <= pct;
+              const heights = [35, 65, 45, 90, 55, 75, 40, 85, 60, 50, 80, 45];
+              const h = heights[idx % heights.length];
+              return (
+                <span
+                  key={idx}
+                  className={`flex-1 rounded-full transition-colors ${
+                    filled
+                      ? "bg-[#7C5DFA]"
+                      : "bg-slate-300 dark:bg-white/15"
+                  }`}
+                  style={{ height: `${h}%` }}
+                />
+              );
+            })}
           </div>
           <input
             type="range"

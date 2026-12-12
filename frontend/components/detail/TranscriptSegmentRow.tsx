@@ -90,12 +90,12 @@ export function TranscriptSegmentRow({
       }}
       className={`group relative flex cursor-pointer items-start gap-3 rounded-xl border-l-2 px-3.5 py-3 transition-colors ${
         isActive
-          ? "border-l-brand-600 bg-brand-50/70 dark:border-l-brand-500 dark:bg-brand-500/10"
+          ? "border-l-[#7C5DFA] bg-[#7C5DFA]/10 dark:bg-[#7C5DFA]/15"
           : isCurrentSearchMatch
-          ? "border-l-amber-500 bg-amber-50/70 dark:bg-amber-500/10"
+          ? "border-l-amber-500 bg-amber-500/15"
           : isSearchMatch
-          ? "border-l-amber-300 bg-amber-50/30 dark:bg-amber-500/5"
-          : "border-l-transparent hover:bg-slate-50 dark:hover:bg-slate-800/50"
+          ? "border-l-amber-400 bg-amber-500/5"
+          : "border-l-transparent hover:bg-[#F1F3F9] dark:hover:bg-[#191D30]"
       }`}
     >
       <div

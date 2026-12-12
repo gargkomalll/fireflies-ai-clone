@@ -775,7 +775,7 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
 
           {/* Right Panel: Summary / Smart Search / Actions / Soundbites / Ask AI / Notes */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="rounded-xl border border-slate-200 bg-white px-2 pt-1 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="ff-card px-2 pt-1">
               <Tabs tabs={rightTabs} activeTab={rightTab} onChange={setRightTab} />
             </div>
 

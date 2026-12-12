@@ -35,7 +35,7 @@ export function Header({
   const [showNotifications, setShowNotifications] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xl dark:border-white/[0.09] dark:bg-[#0A0A0C]/90 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#0A0B12]/90 sm:px-6">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
