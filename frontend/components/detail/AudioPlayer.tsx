@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Pause, Play, Repeat, RotateCcw, RotateCw, Volume2, X } from "lucide-react";
+import { Pause, Play, Repeat, RotateCcw, RotateCw, Volume2, VolumeX, X } from "lucide-react";
 import { formatTimestamp } from "@/lib/format";
 import type { ActivePlaybackRange } from "@/hooks/useMeetingPlayer";
 
@@ -10,12 +10,16 @@ interface AudioPlayerProps {
   duration: number;
   isPlaying: boolean;
   playbackRate: number;
+  isMuted?: boolean;
+  volume?: number;
   activeSpeaker?: string;
   activeRange?: ActivePlaybackRange | null;
   onClearRange?: () => void;
   onTogglePlay: () => void;
   onSeek: (seconds: number) => void;
   onRateChange: (rate: number) => void;
+  onToggleMute?: () => void;
+  onVolumeChange?: (volume: number) => void;
 }
 
 const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -25,12 +29,16 @@ export function AudioPlayer({
   duration,
   isPlaying,
   playbackRate,
+  isMuted = false,
+  volume = 0.9,
   activeSpeaker,
   activeRange,
   onClearRange,
   onTogglePlay,
   onSeek,
   onRateChange,
+  onToggleMute,
+  onVolumeChange,
 }: AudioPlayerProps) {
   const pct = duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
@@ -116,6 +124,32 @@ export function AudioPlayer({
               {activeSpeaker}
             </span>
           )}
+
+          <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800">
+            <button
+              type="button"
+              onClick={onToggleMute}
+              aria-label={isMuted ? "Unmute voice playback" : "Mute voice playback"}
+              title={isMuted ? "Unmute voice" : "Mute voice"}
+              className="text-slate-600 hover:text-brand-600 dark:text-slate-300 dark:hover:text-brand-400"
+            >
+              {isMuted || volume === 0 ? (
+                <VolumeX className="h-3.5 w-3.5 text-rose-500" />
+              ) : (
+                <Volume2 className="h-3.5 w-3.5" />
+              )}
+            </button>
+            <input
+              type="range"
+              aria-label="Voice volume"
+              min={0}
+              max={1}
+              step={0.05}
+              value={isMuted ? 0 : volume}
+              onChange={(e) => onVolumeChange?.(Number(e.target.value))}
+              className="h-1 w-14 cursor-pointer accent-brand-600"
+            />
+          </div>
 
           <select
             aria-label="Playback speed"

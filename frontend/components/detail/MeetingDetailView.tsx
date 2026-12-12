@@ -645,12 +645,16 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
             duration={player.duration}
             isPlaying={player.isPlaying}
             playbackRate={player.playbackRate}
+            isMuted={player.isMuted}
+            volume={player.volume}
             activeSpeaker={activeSpeaker}
             activeRange={player.activeRange}
             onClearRange={player.clearRange}
             onTogglePlay={player.togglePlay}
             onSeek={handleSeek}
             onRateChange={player.setPlaybackRate}
+            onToggleMute={player.toggleMute}
+            onVolumeChange={player.setVolume}
           />
 
           <Tabs tabs={mobileTabs} activeTab={mobileTab} onChange={setMobileTab} />
@@ -738,12 +742,16 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
               duration={player.duration}
               isPlaying={player.isPlaying}
               playbackRate={player.playbackRate}
+              isMuted={player.isMuted}
+              volume={player.volume}
               activeSpeaker={activeSpeaker}
               activeRange={player.activeRange}
               onClearRange={player.clearRange}
               onTogglePlay={player.togglePlay}
               onSeek={handleSeek}
               onRateChange={player.setPlaybackRate}
+              onToggleMute={player.toggleMute}
+              onVolumeChange={player.setVolume}
             />
 
             <TranscriptPanel

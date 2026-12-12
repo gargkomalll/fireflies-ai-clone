@@ -188,3 +188,19 @@ def test_intelligence_soundbites_segment_edit_and_upload_edge_cases():
     assert client.post("/api/meetings/upload", files={"file": ("big.txt", oversized, "text/plain")}).status_code == 400
     assert client.get("/api/meetings/999999").status_code == 404
 
+    # 5. Bracketed HH:MM:SS + speaker parsing (with UTF-8 BOM)
+    txt_bom = "\ufeff[00:00:05] Sarah Chen: Good morning everyone.\n[00:00:18] David Lee: Let's review metrics."
+    up_txt = client.post(
+        "/api/meetings/upload",
+        files={"file": ("standup.txt", txt_bom.encode("utf-8"), "text/plain")},
+    )
+    assert up_txt.status_code == 201
+    up_id = up_txt.json()["id"]
+    segs_txt = client.get(f"/api/meetings/{up_id}/transcript").json()
+    assert segs_txt[0]["speaker_name"] == "Sarah Chen"
+    assert segs_txt[0]["start_time"] == 5.0
+    assert segs_txt[0]["text"] == "Good morning everyone."
+    assert segs_txt[1]["speaker_name"] == "David Lee"
+    assert client.delete(f"/api/meetings/{up_id}").status_code == 204
+
+

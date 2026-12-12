@@ -66,11 +66,14 @@ def _normalize_speaker(raw: str | None) -> str:
 
 
 def parse_txt_transcript(content: str) -> ParsedTranscriptResult:
-    lines = [line.strip() for line in content.splitlines() if line.strip()]
+    cleaned = content.lstrip("\ufeff")
+    lines = [line.strip() for line in cleaned.splitlines() if line.strip()]
     segments: list[ParsedSegment] = []
     current_cursor = 0.0
 
-    # Matches patterns like: [00:15] Alice: Hello  OR  01:23 - Bob: Hi  OR  (00:01:10) Carol: Test
+    # Strict bracketed timestamp + speaker: [00:00:05] Sarah Chen: Good morning
+    strict_bracket_re = re.compile(r"^\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*([^:]+):\s*(.+)$")
+    # Flexible patterns: [00:15] Alice: Hello OR 01:23 - Bob: Hi OR (00:01:10) Carol: Test
     ts_speaker_re = re.compile(
         r"^[\[\(]?(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)[\]\)]?\s*[-–]?\s*([^:]{1,60}):\s*(.+)$"
     )
@@ -82,7 +85,7 @@ def parse_txt_transcript(content: str) -> ParsedTranscriptResult:
     speaker_only_re = re.compile(r"^([A-Za-z][A-Za-z0-9 ._-]{0,50}):\s+(.+)$")
 
     for line in lines:
-        m1 = ts_speaker_re.match(line)
+        m1 = strict_bracket_re.match(line) or ts_speaker_re.match(line)
         if m1:
             start = parse_timestamp_to_seconds(m1.group(1))
             speaker = _normalize_speaker(m1.group(2))
