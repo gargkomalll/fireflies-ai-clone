@@ -279,7 +279,7 @@ export function MeetingsLibrary() {
         )}
 
         {/* Filter & Search Bar */}
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="ff-card p-3.5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <SearchBar
               value={query}

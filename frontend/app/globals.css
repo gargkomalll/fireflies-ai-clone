@@ -5,22 +5,58 @@
 @layer base {
   :root {
     color-scheme: light;
+    --ff-canvas: #f8f9fc;
+    --ff-card: #ffffff;
+    --ff-surface: #f1f3f9;
+    --ff-border: #e2e8f0;
+    --ff-text-primary: #0f172a;
+    --ff-text-secondary: #475569;
+    --ff-accent: #6c5ce7;
+    --ff-accent-hover: #5b4bc4;
   }
+
   .dark {
     color-scheme: dark;
+    --ff-canvas: #0a0a0c;
+    --ff-card: #121218;
+    --ff-surface: #181822;
+    --ff-border: rgba(255, 255, 255, 0.09);
+    --ff-text-primary: #f8fafc;
+    --ff-text-secondary: #94a3b8;
+    --ff-accent: #6c5ce7;
+    --ff-accent-hover: #7c6cf0;
   }
+
   body {
-    @apply bg-[#f6f7fb] text-slate-900 antialiased dark:bg-[#0A0A0C] dark:text-slate-100;
+    background-color: var(--ff-canvas);
+    color: var(--ff-text-primary);
+    @apply antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
 @layer utilities {
   .ff-card {
-    @apply rounded-xl border border-slate-200/90 bg-white shadow-sm transition-all duration-200 dark:border-white/[0.08] dark:bg-[#121216] dark:shadow-[0_4px_24px_rgba(0,0,0,0.45)];
+    background-color: var(--ff-card);
+    border: 1px solid var(--ff-border);
+    @apply rounded-xl shadow-sm transition-all duration-200 dark:shadow-[0_4px_24px_rgba(0,0,0,0.45)];
+  }
+  .ff-surface {
+    background-color: var(--ff-surface);
+    border: 1px solid var(--ff-border);
+  }
+  .ff-glow-banner {
+    background: linear-gradient(135deg, rgba(108, 92, 231, 0.12) 0%, rgba(59, 130, 246, 0.08) 100%);
+    border: 1px solid rgba(108, 92, 231, 0.22);
+    @apply rounded-2xl;
+  }
+  .dark .ff-glow-banner {
+    background: linear-gradient(135deg, rgba(27, 29, 68, 0.88) 0%, rgba(18, 18, 24, 0.96) 100%);
+    border: 1px solid rgba(139, 92, 246, 0.28);
   }
   .ff-btn-primary {
-    @apply bg-gradient-to-r from-[#6c5ce7] to-[#8b5cf6] text-white shadow-[0_2px_14px_rgba(108,92,231,0.35)] transition-all duration-200 hover:brightness-110 active:scale-[0.98];
+    background-color: var(--ff-accent);
+    @apply text-white shadow-[0_2px_14px_rgba(108,92,231,0.35)] transition-all duration-200 hover:bg-[#5b4bc4] dark:hover:bg-[#7c6cf0] active:scale-[0.98];
   }
 }
 
@@ -35,10 +71,10 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
+  background: rgba(148, 163, 184, 0.35);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.55);
+  background: rgba(108, 92, 231, 0.6);
 }

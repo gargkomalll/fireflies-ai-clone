@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckSquare, Clock, FileText, Loader2 } from "lucide-react";
+import { CheckSquare, Clock, FileText, Loader2, Search } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -36,14 +36,18 @@ export default function SearchPage() {
   }, [query]);
 
   return (
-    <AppShell title="Search">
+    <AppShell title="Global Search">
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+        <div className="ff-glow-banner animate-fade-up p-6">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#6C5CE7] dark:text-[#A78BFA]">
+            <Search className="h-3.5 w-3.5" />
+            Fred Finds Answers
+          </div>
+          <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-slate-50">
             Search across all meetings, transcripts, and action items
           </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Click any transcript match to jump straight to that timestamp in the player.
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Click any transcript match to jump straight to that exact timestamp in the player.
           </p>
           <SearchBar
             value={query}
@@ -54,8 +58,8 @@ export default function SearchPage() {
         </div>
 
         {loading && (
-          <div className="flex items-center justify-center py-12 text-sm text-slate-500">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-brand-600" />
+          <div className="flex items-center justify-center py-12 text-sm text-slate-600 dark:text-slate-400">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#6C5CE7]" />
             Searching workspace...
           </div>
         )}
@@ -68,7 +72,7 @@ export default function SearchPage() {
         )}
 
         {!loading && hits.length > 0 && (
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 animate-fade-up">
             {hits.map((hit, idx) => {
               const href =
                 hit.timestamp !== undefined && hit.timestamp !== null
@@ -78,23 +82,23 @@ export default function SearchPage() {
                 <Link
                   key={`${hit.hit_type}-${hit.meeting_id}-${idx}`}
                   href={href}
-                  className="flex items-start gap-3.5 rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-brand-200 hover:bg-brand-50/30 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-500/40"
+                  className="ff-card flex items-start gap-3.5 p-4 hover:border-[#6C5CE7]/50"
                 >
-                  <div className="mt-0.5 rounded-lg bg-slate-100 p-2 dark:bg-slate-800">
+                  <div className="ff-surface mt-0.5 rounded-lg p-2">
                     {hit.hit_type === "action_item" ? (
-                      <CheckSquare className="h-4 w-4 text-emerald-600" />
+                      <CheckSquare className="h-4 w-4 text-emerald-500" />
                     ) : hit.hit_type === "transcript" ? (
-                      <Clock className="h-4 w-4 text-brand-600" />
+                      <Clock className="h-4 w-4 text-[#6C5CE7]" />
                     ) : (
                       <FileText className="h-4 w-4 text-slate-600 dark:text-slate-300" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-50">
                         {hit.meeting_title}
                       </span>
-                      <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      <span className="ff-surface shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300">
                         {hit.timestamp !== undefined && hit.timestamp !== null
                           ? `Jump to ${formatTimestamp(hit.timestamp)}`
                           : formatMeetingDate(hit.meeting_date)}

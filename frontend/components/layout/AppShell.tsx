@@ -32,19 +32,16 @@ export function AppShell({ title, children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen overflow-x-hidden bg-[#f6f7fb] dark:bg-[#0A0A0C]">
-      {/* Cosmic Fireflies aurora mesh background */}
+    <div className="relative flex min-h-screen overflow-x-hidden bg-[#F8F9FC] text-slate-900 dark:bg-[#0A0A0C] dark:text-slate-50">
+      {/* Subtle twilight-indigo ambient glow (never blocks clicks or muddies text) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden opacity-25 dark:opacity-100"
-      >
-        <div className="animate-aurora-float absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-[#6c5ce7]/20 blur-[120px]" />
-        <div
-          className="animate-aurora-float absolute top-1/3 right-1/6 h-80 w-80 rounded-full bg-[#3b82f6]/15 blur-[120px]"
-          style={{ animationDelay: "3s" }}
-        />
-        <div className="absolute -bottom-24 left-1/2 h-72 w-72 rounded-full bg-[#8b5cf6]/15 blur-[110px]" />
-      </div>
+        className="pointer-events-none fixed inset-x-0 top-0 h-80 opacity-40 dark:opacity-30"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 55% at 50% 0%, rgba(108, 92, 231, 0.24) 0%, rgba(59, 130, 246, 0.08) 55%, transparent 100%)",
+        }}
+      />
 
       <Sidebar
         open={sidebarOpen}
