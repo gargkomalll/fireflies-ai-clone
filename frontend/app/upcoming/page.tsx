@@ -73,17 +73,17 @@ export default function UpcomingPage() {
   return (
     <AppShell title="Upcoming">
       <div className="mx-auto max-w-5xl space-y-6">
-        {/* Twilight Hero Banner */}
+        {/* Clean SaaS Header Card */}
         <div className="ff-hero-banner animate-fade-up flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C5CE7]/15 px-2.5 py-0.5 text-xs font-semibold text-[#6C5CE7] dark:bg-white/10 dark:text-[#C4B5FD]">
-              <Sparkles className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#BDB4FE] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#344054] dark:border-white/15 dark:bg-[#1D2939] dark:text-[#BDB4FE]">
+              <Sparkles className="h-3.5 w-3.5 text-[#7A5AF8]" />
               Live Bot &amp; Calendar Sync · Coming Soon
             </span>
-            <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+            <h2 className="mt-2 text-2xl font-bold text-[#101828] dark:text-white">
               Upcoming Calendar &amp; Fred Bot
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            <p className="mt-1 text-sm text-[#475467] dark:text-slate-300">
               Schedule Fred Notetaker to auto-join Zoom, Google Meet, and Microsoft Teams calls.
             </p>
           </div>
@@ -163,8 +163,8 @@ export default function UpcomingPage() {
                 }
                 className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                   item.autoJoin
-                    ? "border-[#6C5CE7]/40 bg-[#6C5CE7]/15 text-[#6C5CE7] dark:text-[#C4B5FD]"
-                    : "ff-surface text-slate-600 dark:text-slate-400"
+                    ? "border-[#BDB4FE] bg-[#F9FAFB] text-[#7A5AF8] dark:border-[#7A5AF8]/50 dark:bg-[#7A5AF8]/15 dark:text-[#BDB4FE]"
+                    : "ff-surface text-[#475467] dark:text-slate-400"
                 }`}
               >
                 <Bot className="h-3.5 w-3.5" />

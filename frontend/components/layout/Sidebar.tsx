@@ -50,13 +50,13 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
     <>
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-40 bg-[#101828]/50 backdrop-blur-[1px] lg:hidden"
           onClick={onClose}
         />
       )}
-      {/* Deep midnight-navy left rail (#0E1532) in light mode, deeper #070911 in dark mode */}
+      {/* Clean enterprise slate-navy rail (#101828) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/[0.08] bg-[#0E1532] text-white transition-transform duration-200 dark:border-white/[0.07] dark:bg-[#070911] lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/[0.08] bg-[#101828] text-white transition-transform duration-200 dark:bg-[#0B0F19] lg:static lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -67,7 +67,7 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
               <span className="text-[15px] font-bold tracking-tight text-white">
                 fireflies
               </span>
-              <span className="ml-0.5 text-[11px] font-semibold text-[#C4B5FD]">
+              <span className="ml-0.5 text-[11px] font-semibold text-[#BDB4FE]">
                 .ai
               </span>
             </div>
@@ -76,7 +76,7 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="rounded-lg p-1 text-[#C7D2FE] hover:bg-white/10 lg:hidden"
+            className="rounded-lg p-1 text-slate-300 hover:bg-white/10 lg:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -89,13 +89,13 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
               onClose();
               onOpenGlobalSearch();
             }}
-            className="flex w-full items-center justify-between rounded-lg border border-white/[0.1] bg-white/[0.06] px-3 py-2 text-xs text-[#C7D2FE] transition-colors hover:border-[#7C5DFA]/60 hover:bg-white/[0.1]"
+            className="flex w-full items-center justify-between rounded-lg border border-white/[0.1] bg-white/[0.05] px-3 py-2 text-xs text-slate-300 transition-colors hover:border-[#BDB4FE]/40 hover:bg-white/[0.09]"
           >
             <span className="flex items-center gap-2">
-              <Search className="h-3.5 w-3.5 text-[#C4B5FD]" />
+              <Search className="h-3.5 w-3.5 text-[#BDB4FE]" />
               Quick Search
             </span>
-            <kbd className="rounded bg-black/30 px-1.5 py-0.5 text-[10px] font-medium text-[#C7D2FE] ring-1 ring-white/15">
+            <kbd className="rounded bg-black/30 px-1.5 py-0.5 text-[10px] font-medium text-slate-300 ring-1 ring-white/10">
               ⌘K
             </kbd>
           </button>
@@ -110,15 +110,15 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                className={`group flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all ${
+                className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[#7C5DFA] text-white shadow-[0_4px_16px_rgba(124,93,250,0.4)]"
-                    : "text-[#C7D2FE] hover:bg-white/[0.07] hover:text-white"
+                    ? "bg-[#7A5AF8] text-white"
+                    : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    active ? "text-white" : "text-[#A5B4FC] group-hover:text-white"
+                    active ? "text-white" : "text-slate-400 group-hover:text-white"
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -128,15 +128,15 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
         </nav>
 
         <div className="border-t border-white/[0.08] p-3">
-          <div className="flex items-center gap-2.5 rounded-xl bg-white/[0.06] px-2.5 py-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#7C5DFA] text-xs font-semibold text-white">
+          <div className="flex items-center gap-2.5 rounded-lg bg-white/[0.05] px-2.5 py-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#7A5AF8] text-xs font-semibold text-white">
               KG
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-semibold text-white">
                 Komal Garg
               </p>
-              <p className="truncate text-[11px] text-[#C7D2FE]">
+              <p className="truncate text-[11px] text-slate-400">
                 Pro Workspace
               </p>
             </div>

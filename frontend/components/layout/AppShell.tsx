@@ -32,17 +32,7 @@ export function AppShell({ title, children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen overflow-x-hidden bg-[#F5F6FA] text-slate-900 dark:bg-[#0A0B12] dark:text-slate-100">
-      {/* Subtle twilight-indigo ambient glow (never blocks clicks or muddies text) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-80 opacity-30 dark:opacity-25"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 55% at 50% 0%, rgba(124, 93, 250, 0.22) 0%, rgba(59, 130, 246, 0.08) 55%, transparent 100%)",
-        }}
-      />
-
+    <div className="relative flex min-h-screen overflow-x-hidden bg-[#F9FAFB] text-[#101828] dark:bg-[#0B0F19] dark:text-white">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
