@@ -7,6 +7,7 @@ import { Header } from "./Header";
 import { GlobalSearchModal } from "./GlobalSearchModal";
 import { AddToLiveMeetingModal } from "@/components/meetings/AddToLiveMeetingModal";
 import { UploadTranscriptModal } from "@/components/meetings/UploadTranscriptModal";
+import { MeetingFormModal } from "@/components/meetings/MeetingFormModal";
 
 interface AppShellProps {
   title: string;
@@ -19,6 +20,7 @@ export function AppShell({ title, children }: AppShellProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [liveModalOpen, setLiveModalOpen] = useState(false);
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [newManualOpen, setNewManualOpen] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -32,19 +34,20 @@ export function AppShell({ title, children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen overflow-x-hidden bg-[#F9FAFB] text-[#101828] dark:bg-[#0B0F19] dark:text-white">
+    <div className="flex min-h-screen bg-[var(--ff-page)] text-[var(--ff-ink)]">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         onOpenGlobalSearch={() => setSearchOpen(true)}
       />
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <Header
           title={title}
           onOpenSidebar={() => setSidebarOpen(true)}
           onOpenGlobalSearch={() => setSearchOpen(true)}
           onOpenLiveModal={() => setLiveModalOpen(true)}
           onOpenUploadModal={() => setUploadModalOpen(true)}
+          onOpenNewManual={() => setNewManualOpen(true)}
         />
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
@@ -60,6 +63,11 @@ export function AppShell({ title, children }: AppShellProps) {
         open={uploadModalOpen}
         onClose={() => setUploadModalOpen(false)}
         onUploaded={(created) => router.push(`/meetings/${created.id}`)}
+      />
+      <MeetingFormModal
+        open={newManualOpen}
+        onClose={() => setNewManualOpen(false)}
+        onSaved={(created) => router.push(`/meetings/${created.id}`)}
       />
     </div>
   );

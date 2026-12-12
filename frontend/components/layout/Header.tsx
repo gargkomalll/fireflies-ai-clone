@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Bell,
   Bot,
+  ChevronDown,
+  ChevronRight,
+  FilePlus2,
   HelpCircle,
   Menu,
   Moon,
@@ -12,6 +15,7 @@ import {
   Search,
   Settings,
   Sun,
+  Upload,
 } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -21,6 +25,7 @@ interface HeaderProps {
   onOpenGlobalSearch: () => void;
   onOpenLiveModal: () => void;
   onOpenUploadModal: () => void;
+  onOpenNewManual: () => void;
 }
 
 export function Header({
@@ -29,74 +34,127 @@ export function Header({
   onOpenGlobalSearch,
   onOpenLiveModal,
   onOpenUploadModal,
+  onOpenNewManual,
 }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
+  const [newMenuOpen, setNewMenuOpen] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setNewMenuOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", onOutside);
+    return () => window.removeEventListener("mousedown", onOutside);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-[#EAECF0] bg-white px-4 dark:border-white/[0.08] dark:bg-[#101828] sm:px-6">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-[var(--ff-border)] bg-[var(--ff-raised)]/95 px-4 backdrop-blur sm:px-6">
+      {/* Breadcrumb */}
+      <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"
           onClick={onOpenSidebar}
           aria-label="Open navigation menu"
-          className="rounded-lg p-2 text-[#475467] hover:bg-[#F2F4F7] lg:hidden dark:text-slate-300 dark:hover:bg-white/[0.06]"
+          className="rounded-lg p-1.5 text-[var(--ff-muted)] hover:bg-[var(--ff-section)] lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="truncate text-base font-semibold text-[#101828] dark:text-white sm:text-lg">
-          {title}
-        </h1>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm">
+          <Link
+            href="/meetings"
+            className="hidden sm:inline text-[var(--ff-muted)] hover:text-[var(--ff-ink)]"
+          >
+            Workspace
+          </Link>
+          <ChevronRight className="hidden sm:inline h-3.5 w-3.5 text-[var(--ff-muted)]" />
+          <span className="truncate font-semibold text-[var(--ff-ink)]">{title}</span>
+        </nav>
       </div>
 
+      {/* Global Search + Single + New Dropdown + Controls */}
       <div className="flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={onOpenGlobalSearch}
-          className="hidden md:flex items-center gap-2 rounded-lg border border-[#EAECF0] bg-[#F9FAFB] px-3 py-1.5 text-xs text-[#475467] transition-colors hover:border-[#BDB4FE] dark:border-white/[0.1] dark:bg-[#1D2939] dark:text-slate-300"
+          className="hidden md:flex items-center gap-2 rounded-lg border border-[var(--ff-border)] bg-[var(--ff-section)] px-3 py-1.5 text-xs text-[var(--ff-muted)] transition-colors hover:border-[#7C5DFA]/50 hover:text-[var(--ff-ink)]"
         >
-          <Search className="h-3.5 w-3.5 text-[#7A5AF8]" />
-          <span>Ask or search meetings...</span>
-          <kbd className="ml-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#475467] ring-1 ring-[#EAECF0] dark:bg-[#0B0F19] dark:text-slate-400 dark:ring-white/10">
+          <Search className="h-3.5 w-3.5 text-[#7C5DFA]" />
+          <span>Search meetings, quotes, tasks...</span>
+          <kbd className="ml-2 rounded bg-[var(--ff-raised)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--ff-muted)] ring-1 ring-[var(--ff-border)]">
             ⌘K
           </kbd>
         </button>
 
         <button
           type="button"
-          onClick={onOpenLiveModal}
-          title="Add to Live Meeting"
-          className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#EAECF0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#344054] hover:border-[#BDB4FE] dark:border-white/[0.1] dark:bg-[#1D2939] dark:text-slate-200"
-        >
-          <Bot className="h-3.5 w-3.5 text-[#7A5AF8]" />
-          <span className="hidden lg:inline">Add to Live</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenUploadModal}
-          className="ff-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Capture / Upload</span>
-        </button>
-
-        <button
-          type="button"
           onClick={onOpenGlobalSearch}
           aria-label="Search meetings"
-          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 md:hidden dark:text-slate-400 dark:hover:bg-white/[0.06]"
+          className="rounded-lg p-2 text-[var(--ff-muted)] hover:bg-[var(--ff-section)] md:hidden"
         >
           <Search className="h-4 w-4" />
         </button>
+
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setNewMenuOpen((v) => !v)}
+            className="ff-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>New</span>
+            <ChevronDown className="h-3 w-3 opacity-80" />
+          </button>
+
+          {newMenuOpen && (
+            <div className="ff-card absolute right-0 mt-2 w-56 py-1.5 shadow-xl">
+              <button
+                type="button"
+                onClick={() => {
+                  setNewMenuOpen(false);
+                  onOpenUploadModal();
+                }}
+                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[var(--ff-ink)] hover:bg-[var(--ff-section)]"
+              >
+                <Upload className="h-3.5 w-3.5 text-[#7C5DFA]" />
+                Upload transcript (.txt/.vtt/.json)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewMenuOpen(false);
+                  onOpenNewManual();
+                }}
+                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[var(--ff-ink)] hover:bg-[var(--ff-section)]"
+              >
+                <FilePlus2 className="h-3.5 w-3.5 text-[#7C5DFA]" />
+                Create manual meeting
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewMenuOpen(false);
+                  onOpenLiveModal();
+                }}
+                className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[var(--ff-ink)] hover:bg-[var(--ff-section)]"
+              >
+                <Bot className="h-3.5 w-3.5 text-[#7C5DFA]" />
+                Add Fred to a live meeting
+              </button>
+            </div>
+          )}
+        </div>
 
         <button
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle dark mode"
           title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+          className="rounded-lg p-2 text-[var(--ff-muted)] hover:bg-[var(--ff-section)] hover:text-[var(--ff-ink)]"
         >
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
@@ -109,22 +167,20 @@ export function Header({
               setShowHelp(false);
             }}
             aria-label="Notifications"
-            className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="relative rounded-lg p-2 text-[var(--ff-muted)] hover:bg-[var(--ff-section)]"
           >
             <Bell className="h-4 w-4" />
-            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand-600" />
+            <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#7C5DFA]" />
           </button>
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
-              <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                Recent Activity
-              </p>
-              <div className="mt-2 space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800">
-                  8 seeded meetings ready with synced transcripts & summaries.
+            <div className="ff-card absolute right-0 mt-2 w-72 p-3 shadow-xl">
+              <p className="text-xs font-semibold text-[var(--ff-ink)]">Activity</p>
+              <div className="mt-2 space-y-2 text-xs text-[var(--ff-muted)]">
+                <div className="ff-section p-2.5">
+                  8 meetings synced with interactive transcripts &amp; AI summaries.
                 </div>
-                <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800">
-                  Tip: Click any transcript line or chapter to seek the player.
+                <div className="ff-section p-2.5">
+                  Tip: Press ⌘K anywhere to search across transcripts and action items.
                 </div>
               </div>
             </div>
@@ -139,19 +195,17 @@ export function Header({
               setShowNotifications(false);
             }}
             aria-label="Help"
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="rounded-lg p-2 text-[var(--ff-muted)] hover:bg-[var(--ff-section)]"
           >
             <HelpCircle className="h-4 w-4" />
           </button>
           {showHelp && (
-            <div className="absolute right-0 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
-              <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                Keyboard & Quick Tips
-              </p>
-              <ul className="mt-2 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                <li>• Press <kbd className="rounded border px-1">⌘K</kbd> / <kbd className="rounded border px-1">Ctrl+K</kbd> for global search</li>
-                <li>• Upload .txt, .vtt, or .json files up to 5 MB</li>
-                <li>• Click chapters or transcript rows to sync playback</li>
+            <div className="ff-card absolute right-0 mt-2 w-72 p-3 shadow-xl">
+              <p className="text-xs font-semibold text-[var(--ff-ink)]">Shortcuts</p>
+              <ul className="mt-2 space-y-1.5 text-xs text-[var(--ff-muted)]">
+                <li>• <kbd className="rounded border px-1">⌘K</kbd> Global search palette</li>
+                <li>• Upload .txt, .vtt, or .json up to 5 MB</li>
+                <li>• Click transcript lines or chapters to jump playback</li>
               </ul>
             </div>
           )}
@@ -160,17 +214,10 @@ export function Header({
         <Link
           href="/settings"
           aria-label="Settings"
-          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+          className="rounded-lg p-2 text-[var(--ff-muted)] hover:bg-[var(--ff-section)]"
         >
           <Settings className="h-4 w-4" />
         </Link>
-
-        <div
-          title="Komal Garg (Workspace Owner)"
-          className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white"
-        >
-          KG
-        </div>
       </div>
     </header>
   );

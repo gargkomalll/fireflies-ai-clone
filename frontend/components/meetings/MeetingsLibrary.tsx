@@ -1,18 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Activity,
-  Bot,
   ChevronLeft,
   ChevronRight,
-  Clock,
-  FileAudio,
   Plus,
   RefreshCw,
-  Upload,
-  Users,
+  X,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatTotalHours } from "@/lib/format";
@@ -24,17 +18,29 @@ import type {
   Tag,
 } from "@/types/meeting";
 import { AppShell } from "@/components/layout/AppShell";
+import { PageHeader, StatStrip } from "@/components/ui/PageHeader";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { MeetingsLibrarySkeleton } from "@/components/ui/Skeleton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { MeetingRow } from "./MeetingRow";
-import { UploadTranscriptModal } from "./UploadTranscriptModal";
 import { MeetingFormModal } from "./MeetingFormModal";
-import { AddToLiveMeetingModal } from "./AddToLiveMeetingModal";
+
+function getDateBucket(iso: string): string {
+  const d = new Date(iso);
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfItem = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const diffDays = Math.round(
+    (startOfToday.getTime() - startOfItem.getTime()) / 86400000
+  );
+  if (diffDays <= 0) return "Today";
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays <= 7) return "This week";
+  return "Earlier";
+}
 
 export function MeetingsLibrary() {
-  const router = useRouter();
   const { showToast } = useToast();
 
   const [meetings, setMeetings] = useState<MeetingListItem[]>([]);
@@ -49,15 +55,14 @@ export function MeetingsLibrary() {
   const [selectedTag, setSelectedTag] = useState<string>("all");
   const [dateRange, setDateRange] = useState<string>("all");
   const [sort, setSort] = useState<string>("newest");
+  const [onlyOpenActions, setOnlyOpenActions] = useState(false);
+  const [savedView, setSavedView] = useState("all");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const [liveModalOpen, setLiveModalOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editingMeeting, setEditingMeeting] = useState<MeetingListItem | null>(null);
   const [deletingMeeting, setDeletingMeeting] = useState<MeetingListItem | null>(null);
@@ -77,7 +82,7 @@ export function MeetingsLibrary() {
       setParticipants(p);
       setTags(t);
     } catch {
-      // non-fatal facet load
+      // non-fatal
     }
   }, []);
 
@@ -100,13 +105,12 @@ export function MeetingsLibrary() {
         date_from: dateFrom,
         sort,
         page,
-        page_size: 8,
+        page_size: 12,
       });
 
       setMeetings(res.items);
       setStats(res.stats);
       setTotalPages(res.total_pages);
-      setTotalCount(res.total);
     } catch (errObj) {
       setError(errObj instanceof Error ? errObj.message : "Failed to load meetings");
     } finally {
@@ -130,8 +134,75 @@ export function MeetingsLibrary() {
     setSelectedTag("all");
     setDateRange("all");
     setSort("newest");
+    setOnlyOpenActions(false);
+    setSavedView("all");
     setPage(1);
   };
+
+  const applySavedView = (view: string) => {
+    setSavedView(view);
+    setPage(1);
+    if (view === "open_actions") {
+      setOnlyOpenActions(true);
+      setDateRange("all");
+      setSelectedTag("all");
+    } else if (view === "recent_7d") {
+      setOnlyOpenActions(false);
+      setDateRange("7d");
+      setSelectedTag("all");
+    } else if (view === "product") {
+      setOnlyOpenActions(false);
+      setDateRange("all");
+      setSelectedTag("Product");
+    } else {
+      clearFilters();
+    }
+  };
+
+  const visibleMeetings = useMemo(() => {
+    if (!onlyOpenActions) return meetings;
+    return meetings.filter(
+      (m) => m.action_items_count > m.completed_action_items_count
+    );
+  }, [meetings, onlyOpenActions]);
+
+  const groupedMeetings = useMemo(() => {
+    const order = ["Today", "Yesterday", "This week", "Earlier"];
+    const map = new Map<string, MeetingListItem[]>();
+    for (const m of visibleMeetings) {
+      const bucket = getDateBucket(m.meeting_date);
+      const list = map.get(bucket) || [];
+      list.push(m);
+      map.set(bucket, list);
+    }
+    return order
+      .filter((k) => (map.get(k)?.length || 0) > 0)
+      .map((k) => ({ label: k, items: map.get(k)! }));
+  }, [visibleMeetings]);
+
+  const activeFilterChips = useMemo(() => {
+    const chips: { key: string; label: string; onClear: () => void }[] = [];
+    if (debouncedQuery) {
+      chips.push({ key: "q", label: `Search: "${debouncedQuery}"`, onClear: () => setQuery("") });
+    }
+    if (onlyOpenActions) {
+      chips.push({ key: "open", label: "Has open action items", onClear: () => setOnlyOpenActions(false) });
+    }
+    if (participantId !== "all") {
+      const name = participants.find((p) => String(p.id) === participantId)?.name || "Speaker";
+      chips.push({ key: "p", label: `Speaker: ${name}`, onClear: () => setParticipantId("all") });
+    }
+    if (sourceType !== "all") {
+      chips.push({ key: "src", label: `Platform: ${sourceType}`, onClear: () => setSourceType("all") });
+    }
+    if (selectedTag !== "all") {
+      chips.push({ key: "tag", label: `Tag: ${selectedTag}`, onClear: () => setSelectedTag("all") });
+    }
+    if (dateRange !== "all") {
+      chips.push({ key: "date", label: dateRange === "7d" ? "Last 7 days" : "Last 30 days", onClear: () => setDateRange("all") });
+    }
+    return chips;
+  }, [debouncedQuery, onlyOpenActions, participantId, participants, sourceType, selectedTag, dateRange]);
 
   const handleConfirmDelete = async () => {
     if (!deletingMeeting) return;
@@ -141,7 +212,7 @@ export function MeetingsLibrary() {
       showToast({
         type: "success",
         title: "Meeting deleted",
-        description: `Removed "${deletingMeeting.title}" and its transcript.`,
+        description: `Removed "${deletingMeeting.title}".`,
       });
       setDeletingMeeting(null);
       await loadMeetings();
@@ -157,241 +228,166 @@ export function MeetingsLibrary() {
     }
   };
 
-  const hasActiveFilters =
-    Boolean(debouncedQuery) ||
-    participantId !== "all" ||
-    sourceType !== "all" ||
-    selectedTag !== "all" ||
-    dateRange !== "all";
-
   return (
     <AppShell title="Meetings">
-      <div className="space-y-6">
-        {/* Clean SaaS Header */}
-        <div className="ff-hero-banner animate-fade-up flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#BDB4FE] bg-[#F9FAFB] px-2.5 py-0.5 text-[11px] font-medium text-[#344054] dark:border-white/15 dark:bg-[#1D2939] dark:text-[#BDB4FE]">
-              Workspace Library
-            </span>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#101828] dark:text-white">
-              Meetings Library
-            </h2>
-            <p className="mt-1 text-sm text-[#475467] dark:text-slate-300">
-              Browse synced transcripts, AI summaries, chapters, soundbites, and action items.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setLiveModalOpen(true)}
-              className="ff-surface inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-800 hover:border-[#6C5CE7]/50 dark:text-slate-100"
-            >
-              <Bot className="h-4 w-4 text-[#6C5CE7]" />
-              Add to Live
-            </button>
-            <button
-              type="button"
-              onClick={() => setUploadOpen(true)}
-              className="ff-surface inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-800 hover:border-[#6C5CE7]/50 dark:text-slate-100"
-            >
-              <Upload className="h-4 w-4 text-[#6C5CE7]" />
-              Upload Transcript
-            </button>
+      <div className="space-y-5">
+        <PageHeader
+          title="Meetings"
+          subtitle="All recorded calls, synced transcripts, AI summaries, and follow-up tasks."
+          action={
             <button
               type="button"
               onClick={() => {
                 setEditingMeeting(null);
                 setFormOpen(true);
               }}
-              className="ff-btn-primary inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold"
+              className="ff-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold"
             >
               <Plus className="h-4 w-4" />
-              New Meeting
+              New meeting
             </button>
+          }
+        />
+
+        {/* One-line Stat Strip */}
+        {stats && (
+          <StatStrip
+            items={[
+              { label: "meetings", value: stats.total_meetings },
+              { label: "recorded", value: formatTotalHours(stats.total_duration_seconds) },
+              { label: "speakers", value: stats.total_participants },
+              {
+                label: "open action items",
+                value: stats.pending_action_items,
+                active: onlyOpenActions,
+                onClick: () => setOnlyOpenActions((v) => !v),
+              },
+            ]}
+          />
+        )}
+
+        {/* Compact Filter Row */}
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+          <SearchBar
+            value={query}
+            onChange={setQuery}
+            placeholder="Filter by title or speaker..."
+            className="flex-1"
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Saved views"
+              value={savedView}
+              onChange={(e) => applySavedView(e.target.value)}
+              className="ff-surface rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--ff-ink)]"
+            >
+              <option value="all">View: All meetings</option>
+              <option value="open_actions">View: Open action items</option>
+              <option value="recent_7d">View: Last 7 days</option>
+              <option value="product">View: Product</option>
+            </select>
+
+            <select
+              aria-label="Filter by participant"
+              value={participantId}
+              onChange={(e) => {
+                setParticipantId(e.target.value);
+                setPage(1);
+              }}
+              className="ff-surface rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--ff-ink)]"
+            >
+              <option value="all">All Speakers</option>
+              {participants.map((p) => (
+                <option key={p.id} value={String(p.id)}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter by source"
+              value={sourceType}
+              onChange={(e) => {
+                setSourceType(e.target.value);
+                setPage(1);
+              }}
+              className="ff-surface rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--ff-ink)]"
+            >
+              <option value="all">All Platforms</option>
+              <option value="zoom">Zoom</option>
+              <option value="google_meet">Google Meet</option>
+              <option value="teams">MS Teams</option>
+              <option value="upload">Uploaded</option>
+              <option value="manual">Manual</option>
+            </select>
+
+            <select
+              aria-label="Filter by tag"
+              value={selectedTag}
+              onChange={(e) => {
+                setSelectedTag(e.target.value);
+                setPage(1);
+              }}
+              className="ff-surface rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--ff-ink)]"
+            >
+              <option value="all">All Tags</option>
+              {tags.map((t) => (
+                <option key={t.id} value={t.name}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Sort meetings"
+              value={sort}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(1);
+              }}
+              className="ff-surface rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--ff-ink)]"
+            >
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="duration_desc">Longest</option>
+              <option value="title_asc">A–Z</option>
+            </select>
           </div>
         </div>
 
-        {/* Loading Skeleton */}
-        {loading && !stats && <MeetingsLibrarySkeleton />}
-
-        {/* Stat Cards */}
-        {stats && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="ff-card animate-fade-up p-4 hover:-translate-y-0.5 hover:border-brand-400/50">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Total Meetings
-                </span>
-                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
-                  <FileAudio className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-                {stats.total_meetings}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-400">Stored in SQLite</p>
-            </div>
-
-            <div className="ff-card animate-fade-up p-4 hover:-translate-y-0.5 hover:border-brand-400/50" style={{ animationDelay: "60ms" }}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Total Duration
-                </span>
-                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
-                  <Clock className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-                {formatTotalHours(stats.total_duration_seconds)}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-400">Recorded meeting audio</p>
-            </div>
-
-            <div className="ff-card animate-fade-up p-4 hover:-translate-y-0.5 hover:border-brand-400/50" style={{ animationDelay: "120ms" }}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Participants
-                </span>
-                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
-                  <Users className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-                {stats.total_participants}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-400">Unique team speakers</p>
-            </div>
-
-            <div className="ff-card animate-fade-up p-4 hover:-translate-y-0.5 hover:border-brand-400/50" style={{ animationDelay: "180ms" }}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Recent Activity (7d)
-                </span>
-                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
-                  <Activity className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-                {stats.recent_meetings_7d}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-400">
-                {stats.pending_action_items} open action items
-              </p>
-            </div>
+        {/* Removable Active Filter Chips */}
+        {activeFilterChips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {activeFilterChips.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={chip.onClear}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#7C5DFA]/30 bg-[#7C5DFA]/10 px-2.5 py-1 text-xs font-medium text-[#7C5DFA] dark:text-[#C4B5FD]"
+              >
+                <span>{chip.label}</span>
+                <X className="h-3 w-3" />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-xs font-medium text-[var(--ff-muted)] hover:text-[var(--ff-ink)]"
+            >
+              Clear all
+            </button>
           </div>
         )}
 
-        {/* Filter & Search Bar */}
-        <div className="ff-card p-3.5">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <SearchBar
-              value={query}
-              onChange={setQuery}
-              placeholder="Search by meeting title or participant..."
-              className="flex-1"
-            />
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                aria-label="Filter by participant"
-                value={participantId}
-                onChange={(e) => {
-                  setParticipantId(e.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                <option value="all">All Participants</option>
-                {participants.map((p) => (
-                  <option key={p.id} value={String(p.id)}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+        {loading && !stats && <MeetingsLibrarySkeleton />}
 
-              <select
-                aria-label="Filter by date"
-                value={dateRange}
-                onChange={(e) => {
-                  setDateRange(e.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                <option value="all">Any Date</option>
-                <option value="7d">Last 7 Days</option>
-                <option value="30d">Last 30 Days</option>
-              </select>
-
-              <select
-                aria-label="Filter by source"
-                value={sourceType}
-                onChange={(e) => {
-                  setSourceType(e.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                <option value="all">All Sources</option>
-                <option value="zoom">Zoom</option>
-                <option value="google_meet">Google Meet</option>
-                <option value="teams">MS Teams</option>
-                <option value="upload">Uploaded</option>
-                <option value="manual">Manual Note</option>
-              </select>
-
-              <select
-                aria-label="Filter by tag"
-                value={selectedTag}
-                onChange={(e) => {
-                  setSelectedTag(e.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                <option value="all">All Tags</option>
-                {tags.map((t) => (
-                  <option key={t.id} value={t.name}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                aria-label="Sort meetings"
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value);
-                  setPage(1);
-                }}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="duration_desc">Longest duration</option>
-                <option value="title_asc">Title (A–Z)</option>
-              </select>
-
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="rounded-lg px-2.5 py-2 text-xs font-medium text-brand-600 hover:bg-brand-50 dark:text-brand-200 dark:hover:bg-brand-500/10"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Error State */}
         {error && (
-          <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 sm:flex-row dark:border-rose-900 dark:bg-rose-950/30">
+          <div className="ff-card flex flex-col items-center justify-between gap-3 border-rose-500/30 p-4 sm:flex-row">
             <div>
-              <p className="text-sm font-semibold text-rose-800 dark:text-rose-200">
+              <p className="text-sm font-semibold text-rose-600 dark:text-rose-400">
                 Could not load meetings
               </p>
-              <p className="text-xs text-rose-600 dark:text-rose-300">{error}</p>
+              <p className="text-xs text-[var(--ff-muted)]">{error}</p>
             </div>
             <button
               type="button"
@@ -404,63 +400,63 @@ export function MeetingsLibrary() {
           </div>
         )}
 
-        {/* Meetings Table / List */}
-        {!error && !loading && meetings.length === 0 && (
+        {!error && !loading && visibleMeetings.length === 0 && (
           <EmptyState
-            title={hasActiveFilters ? "No matching meetings" : "No meetings yet"}
+            title={activeFilterChips.length > 0 ? "No matching meetings" : "No meetings yet"}
             description={
-              hasActiveFilters
-                ? "Try clearing your search query or adjusting your filters."
-                : "Upload a transcript file (.txt, .vtt, .json) or create a meeting manually to get started."
+              activeFilterChips.length > 0
+                ? "Try clearing your active filters or searching a different keyword."
+                : "Upload a transcript or create a new meeting to get Fred's AI summary and action items."
             }
             action={
-              hasActiveFilters ? (
+              activeFilterChips.length > 0 ? (
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="ff-surface rounded-lg px-4 py-2 text-xs font-semibold text-[var(--ff-ink)]"
                 >
                   Clear filters
                 </button>
               ) : (
                 <button
                   type="button"
-                  onClick={() => setUploadOpen(true)}
-                  className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                  onClick={() => setFormOpen(true)}
+                  className="ff-btn-primary rounded-lg px-4 py-2 text-xs font-semibold"
                 >
-                  Upload Transcript
+                  New meeting
                 </button>
               )
             }
           />
         )}
 
-        {!error && meetings.length > 0 && (
+        {/* Date-grouped Meetings List with Sticky Headers */}
+        {!error && visibleMeetings.length > 0 && (
           <div className="ff-card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-[#F1F3F9]/80 px-5 py-2.5 text-xs font-medium text-slate-600 dark:border-white/[0.08] dark:bg-[#191D30]/60 dark:text-slate-400">
-              <span>
-                Showing {meetings.length} of {totalCount} meetings
-              </span>
-              <span>Click any row to open synced player & summary</span>
-            </div>
-
-            <div className={loading ? "opacity-60 transition-opacity" : ""}>
-              {meetings.map((meeting) => (
-                <MeetingRow
-                  key={meeting.id}
-                  meeting={meeting}
-                  onEdit={(m) => {
-                    setEditingMeeting(m);
-                    setFormOpen(true);
-                  }}
-                  onDelete={(m) => setDeletingMeeting(m)}
-                />
-              ))}
-            </div>
+            {groupedMeetings.map((group) => (
+              <div key={group.label}>
+                <div className="sticky top-14 z-10 border-b border-[var(--ff-border)] bg-[var(--ff-section)]/95 px-5 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--ff-muted)] backdrop-blur">
+                  {group.label} · {group.items.length}
+                </div>
+                <div className={loading ? "opacity-60 transition-opacity" : ""}>
+                  {group.items.map((meeting) => (
+                    <MeetingRow
+                      key={meeting.id}
+                      meeting={meeting}
+                      onEdit={(m) => {
+                        setEditingMeeting(m);
+                        setFormOpen(true);
+                      }}
+                      onDelete={(m) => setDeletingMeeting(m)}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
 
             {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 dark:border-slate-800">
-                <span className="text-xs text-slate-500">
+              <div className="flex items-center justify-between border-t border-[var(--ff-border)] px-5 py-3">
+                <span className="text-xs text-[var(--ff-muted)] tabular-nums">
                   Page {page} of {totalPages}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -468,7 +464,7 @@ export function MeetingsLibrary() {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="ff-surface inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium disabled:opacity-40"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Prev
@@ -477,7 +473,7 @@ export function MeetingsLibrary() {
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="ff-surface inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium disabled:opacity-40"
                   >
                     Next
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -488,14 +484,6 @@ export function MeetingsLibrary() {
           </div>
         )}
       </div>
-
-      <UploadTranscriptModal
-        open={uploadOpen}
-        onClose={() => setUploadOpen(false)}
-        onUploaded={(created) => {
-          router.push(`/meetings/${created.id}`);
-        }}
-      />
 
       <MeetingFormModal
         open={formOpen}
@@ -510,18 +498,13 @@ export function MeetingsLibrary() {
         }}
       />
 
-      <AddToLiveMeetingModal
-        open={liveModalOpen}
-        onClose={() => setLiveModalOpen(false)}
-      />
-
       <ConfirmDialog
         open={Boolean(deletingMeeting)}
         onClose={() => setDeletingMeeting(null)}
         onConfirm={handleConfirmDelete}
         loading={deleteLoading}
         title="Delete Meeting"
-        message={`Are you sure you want to permanently delete "${deletingMeeting?.title}"? This will cascade-delete its transcript segments, AI summary, and action items.`}
+        message={`Permanently delete "${deletingMeeting?.title}"? This removes its transcript, summary, and action items.`}
       />
     </AppShell>
   );

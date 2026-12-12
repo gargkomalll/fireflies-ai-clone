@@ -1,5 +1,5 @@
 import React from "react";
-import { FileSearch } from "lucide-react";
+import { FredMascot } from "@/components/landing/FredMascot";
 
 interface EmptyStateProps {
   icon?: React.ReactNode;
@@ -10,12 +10,12 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-200">
-        {icon || <FileSearch className="h-6 w-6" />}
+    <div className="ff-section flex flex-col items-center justify-center border-dashed px-6 py-12 text-center">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#7C5DFA]/10">
+        {icon || <FredMascot size={52} />}
       </div>
-      <h3 className="mt-4 text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{description}</p>
+      <h3 className="mt-4 text-sm font-semibold text-[var(--ff-ink)]">{title}</h3>
+      <p className="mt-1 max-w-sm text-sm text-[var(--ff-muted)]">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );

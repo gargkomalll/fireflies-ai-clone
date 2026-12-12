@@ -1,129 +1,183 @@
 "use client";
 
-import React, { useState } from "react";
-import { Calendar, Mail, MessageSquare, Sparkles, Users, Video, Zap } from "lucide-react";
+import React, { useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SearchBar } from "@/components/ui/SearchBar";
+import { PlatformIcon } from "@/components/ui/PlatformIcon";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/hooks/useToast";
 
-const CATEGORY_CARDS = [
-  {
-    category: "Meetings",
-    apps: "Zoom, Google Meet, Microsoft Teams",
-    desc: "Notes and speaker labels from every video call automatically synced.",
-    icon: Video,
-    color: "#3B82F6",
-  },
-  {
-    category: "Email",
-    apps: "Gmail, Outlook",
-    desc: "Connect your inbox so Fred drafts follow-ups and sorts action items.",
-    icon: Mail,
-    color: "#EA4335",
-  },
-  {
-    category: "Collaboration",
-    apps: "Slack, Notion",
-    desc: "Bring Fireflies summaries and decisions into your daily workspace.",
-    icon: MessageSquare,
-    color: "#8B5CF6",
-  },
-  {
-    category: "CRM",
-    apps: "HubSpot, Salesforce",
-    desc: "Sync sales call transcripts, deal notes, and next steps to 25+ CRMs.",
-    icon: Users,
-    color: "#F59E0B",
-  },
-  {
-    category: "Project Management",
-    apps: "Linear, Jira, Asana",
-    desc: "Turn meeting action items into tracked engineering and product tickets.",
-    icon: Zap,
-    color: "#0EA5E9",
-  },
-  {
-    category: "ATS",
-    apps: "Ashby, Greenhouse, Gem",
-    desc: "Send structured interview notes and scorecards directly to your ATS.",
-    icon: Calendar,
-    color: "#10B981",
-  },
+type IntegrationStatus = "connected" | "available" | "soon";
+
+interface IntegrationApp {
+  id: string;
+  name: string;
+  category: string;
+  desc: string;
+  status: IntegrationStatus;
+}
+
+const INITIAL_APPS: IntegrationApp[] = [
+  { id: "zoom", name: "Zoom", category: "Meetings", desc: "Auto-join Zoom meetings and capture speaker labels.", status: "connected" },
+  { id: "google_meet", name: "Google Meet", category: "Meetings", desc: "Record and transcribe Google Meet calls.", status: "connected" },
+  { id: "slack", name: "Slack", category: "Collaboration", desc: "Post meeting recaps and action items to channels.", status: "connected" },
+  { id: "teams", name: "Microsoft Teams", category: "Meetings", desc: "Capture Teams calls with participant sync.", status: "available" },
+  { id: "gmail", name: "Gmail", category: "Email", desc: "Draft follow-up emails from meeting decisions.", status: "available" },
+  { id: "outlook", name: "Outlook", category: "Email", desc: "Sync calendar invites and send recap emails.", status: "available" },
+  { id: "notion", name: "Notion", category: "Collaboration", desc: "Export structured notes into Notion pages.", status: "available" },
+  { id: "linear", name: "Linear", category: "Project management", desc: "Push action items straight into Linear issues.", status: "available" },
+  { id: "jira", name: "Jira", category: "Project management", desc: "Create Jira tickets from assigned tasks.", status: "soon" },
+  { id: "asana", name: "Asana", category: "Project management", desc: "Sync due dates and assignees to Asana.", status: "soon" },
+  { id: "hubspot", name: "HubSpot", category: "CRM", desc: "Log call notes and deal updates to HubSpot.", status: "soon" },
+  { id: "salesforce", name: "Salesforce", category: "CRM", desc: "Attach call summaries to Salesforce opportunities.", status: "soon" },
+  { id: "greenhouse", name: "Greenhouse", category: "ATS", desc: "Send interview scorecards to Greenhouse.", status: "soon" },
 ];
+
+const CATEGORIES = ["All", "Meetings", "Email", "Collaboration", "CRM", "Project management", "ATS"];
 
 export default function IntegrationsPage() {
   const { showToast } = useToast();
-  const [connected, setConnected] = useState<Record<string, boolean>>({});
+  const [apps, setApps] = useState<IntegrationApp[]>(INITIAL_APPS);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
 
-  const toggleConnect = (category: string) => {
-    setConnected((prev) => {
-      const next = !prev[category];
-      showToast({
-        type: "info",
-        title: `${category} ${next ? "Preview Connected" : "Disconnected"}`,
-        description: "Live OAuth connectors are scheduled for Phase 2.",
-      });
-      return { ...prev, [category]: next };
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return apps.filter((a) => {
+      const catOk = category === "All" || a.category === category;
+      const qOk = !q || a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+  }, [apps, category, query]);
+
+  const connectedApps = filtered.filter((a) => a.status === "connected");
+  const otherApps = filtered.filter((a) => a.status !== "connected");
+
+  const toggleApp = (app: IntegrationApp) => {
+    if (app.status === "soon") return;
+    const nextStatus: IntegrationStatus = app.status === "connected" ? "available" : "connected";
+    setApps((prev) => prev.map((a) => (a.id === app.id ? { ...a, status: nextStatus } : a)));
+    showToast({
+      type: "success",
+      title: nextStatus === "connected" ? `${app.name} connected` : `${app.name} disconnected`,
     });
   };
 
   return (
     <AppShell title="Integrations">
       <div className="mx-auto max-w-5xl space-y-6">
-        <div className="ff-hero-banner animate-fade-up">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C5CE7]/15 px-2.5 py-0.5 text-xs font-semibold text-[#6C5CE7] dark:bg-white/10 dark:text-[#C4B5FD]">
-            <Sparkles className="h-3.5 w-3.5" />
-            240+ Connected Apps · Coming Soon
-          </span>
-          <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
-            Works With The Tools You Already Use
-          </h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Connect video conferencing, email, collaboration, CRM, project management, and ATS apps.
-          </p>
+        <PageHeader
+          title="Integrations"
+          subtitle="Connect your video, calendar, email, and team tools."
+        />
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <SearchBar
+            value={query}
+            onChange={setQuery}
+            placeholder="Search integrations..."
+            className="sm:w-72"
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  category === cat
+                    ? "bg-[#7C5DFA] text-white"
+                    : "ff-surface text-[var(--ff-muted)] hover:text-[var(--ff-ink)]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* 3x2 Categorized Grid matching Landing Page */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 animate-fade-up">
-          {CATEGORY_CARDS.map((item) => {
-            const Icon = item.icon;
-            const isConnected = Boolean(connected[item.category]);
-            return (
-              <div key={item.category} className="ff-card flex flex-col justify-between p-5">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <div
-                      className="ff-surface flex h-10 w-10 items-center justify-center rounded-xl"
-                      style={{ color: item.color }}
-                    >
-                      <Icon className="h-5 w-5" />
+        {filtered.length === 0 && (
+          <EmptyState
+            title="No integrations found"
+            description="Try a different search term or category filter."
+          />
+        )}
+
+        {connectedApps.length > 0 && (
+          <section className="space-y-3">
+            <h3 className="ff-label-caps">Connected ({connectedApps.length})</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {connectedApps.map((app) => (
+                <div key={app.id} className="ff-card flex flex-col justify-between p-4">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <PlatformIcon platform={app.id} className="h-7 w-7" />
+                        <span className="text-sm font-semibold text-[var(--ff-ink)]">{app.name}</span>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        Connected
+                      </span>
                     </div>
-                    <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                      {item.apps}
-                    </span>
+                    <p className="mt-2.5 text-xs leading-relaxed text-[var(--ff-muted)]">{app.desc}</p>
                   </div>
-                  <h3 className="mt-4 text-sm font-semibold text-slate-900 dark:text-slate-50">
-                    {item.category}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                    {item.desc}
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => toggleApp(app)}
+                    className="ff-surface mt-4 w-full rounded-lg py-1.5 text-xs font-semibold text-[var(--ff-ink)] hover:border-[#7C5DFA]/50"
+                  >
+                    Manage
+                  </button>
                 </div>
+              ))}
+            </div>
+          </section>
+        )}
 
-                <button
-                  type="button"
-                  onClick={() => toggleConnect(item.category)}
-                  className={`mt-5 w-full rounded-lg py-2 text-xs font-semibold transition-all ${
-                    isConnected
-                      ? "ff-btn-primary"
-                      : "ff-surface text-slate-800 hover:border-[#6C5CE7]/50 dark:text-slate-200"
-                  }`}
-                >
-                  {isConnected ? "Connected (Preview)" : "Connect"}
-                </button>
-              </div>
-            );
-          })}
-        </div>
+        {otherApps.length > 0 && (
+          <section className="space-y-3">
+            <h3 className="ff-label-caps">Directory ({otherApps.length})</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {otherApps.map((app) => (
+                <div key={app.id} className="ff-card flex flex-col justify-between p-4">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <PlatformIcon platform={app.id} className="h-7 w-7" />
+                        <span className="text-sm font-semibold text-[var(--ff-ink)]">{app.name}</span>
+                      </div>
+                      <span className="text-[11px] text-[var(--ff-muted)]">{app.category}</span>
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-[var(--ff-muted)]">{app.desc}</p>
+                  </div>
+
+                  {app.status === "soon" ? (
+                    <button
+                      type="button"
+                      disabled
+                      className="ff-surface mt-4 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-medium text-[var(--ff-muted)] opacity-70"
+                    >
+                      <span>Connect</span>
+                      <span className="rounded bg-[var(--ff-raised)] px-1.5 py-0.5 text-[10px]">
+                        Soon
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => toggleApp(app)}
+                      className="ff-btn-primary mt-4 w-full rounded-lg py-1.5 text-xs font-semibold"
+                    >
+                      Connect
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </AppShell>
   );
