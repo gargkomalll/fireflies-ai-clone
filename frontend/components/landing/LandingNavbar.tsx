@@ -90,7 +90,7 @@ export function LandingNavbar({ onOpenDemo }: LandingNavbarProps) {
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-white/[0.12] dark:bg-[#121218] dark:text-slate-100 dark:hover:bg-[#181822]"
             >
               <Upload className="h-3.5 w-3.5 text-[#6C5CE7]" />
-              Upload Transcript
+              Upload
             </button>
 
             <Link

@@ -39,24 +39,35 @@
   .ff-card {
     background-color: var(--ff-card);
     border: 1px solid var(--ff-border);
-    @apply rounded-xl shadow-sm transition-all duration-200 dark:shadow-[0_4px_24px_rgba(0,0,0,0.45)];
+    @apply rounded-2xl shadow-sm transition-all duration-200 hover:border-[#6C5CE7]/40 dark:shadow-[0_4px_24px_rgba(0,0,0,0.45)];
   }
   .ff-surface {
     background-color: var(--ff-surface);
     border: 1px solid var(--ff-border);
   }
+  .ff-hero-banner {
+    background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+    border: 1px solid rgba(108, 92, 231, 0.2);
+    @apply relative overflow-hidden rounded-2xl p-6 shadow-sm;
+  }
+  .dark .ff-hero-banner {
+    background: radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.25) 0%, transparent 45%),
+      linear-gradient(135deg, #0b1437 0%, #2b2a6c 55%, #1a102e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
   .ff-glow-banner {
-    background: linear-gradient(135deg, rgba(108, 92, 231, 0.12) 0%, rgba(59, 130, 246, 0.08) 100%);
+    background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
     border: 1px solid rgba(108, 92, 231, 0.22);
     @apply rounded-2xl;
   }
   .dark .ff-glow-banner {
-    background: linear-gradient(135deg, rgba(27, 29, 68, 0.88) 0%, rgba(18, 18, 24, 0.96) 100%);
+    background: linear-gradient(135deg, #1e2b8f 0%, #0d1238 100%);
     border: 1px solid rgba(139, 92, 246, 0.28);
   }
   .ff-btn-primary {
-    background-color: var(--ff-accent);
-    @apply text-white shadow-[0_2px_14px_rgba(108,92,231,0.35)] transition-all duration-200 hover:bg-[#5b4bc4] dark:hover:bg-[#7c6cf0] active:scale-[0.98];
+    background: linear-gradient(135deg, #6c5ce7 0%, #4f46e5 100%);
+    @apply text-white shadow-[0_4px_18px_rgba(108,92,231,0.4)] transition-all duration-200 hover:brightness-110 active:scale-[0.98];
   }
 }
 

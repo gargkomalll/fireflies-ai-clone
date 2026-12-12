@@ -6,10 +6,10 @@ import { AppShell } from "@/components/layout/AppShell";
 import { useToast } from "@/hooks/useToast";
 
 const TEAM_MEMBERS = [
-  { name: "Komal Garg", email: "komal@fireflies-clone.dev", role: "Admin", color: "#6C5CE7" },
-  { name: "Aarav Mehta", email: "aarav@fireflies-clone.dev", role: "Admin", color: "#0ea5e9" },
-  { name: "Priya Nair", email: "priya@fireflies-clone.dev", role: "Member", color: "#ec4899" },
-  { name: "Marcus Vance", email: "marcus@fireflies-clone.dev", role: "Member", color: "#10b981" },
+  { name: "Komal Garg", email: "komal@fireflies-clone.dev", role: "Admin", status: "Active now", color: "#6C5CE7" },
+  { name: "Aarav Mehta", email: "aarav@fireflies-clone.dev", role: "Admin", status: "Active 12m ago", color: "#0ea5e9" },
+  { name: "Priya Nair", email: "priya@fireflies-clone.dev", role: "Member", status: "Active 1h ago", color: "#ec4899" },
+  { name: "Marcus Vance", email: "marcus@fireflies-clone.dev", role: "Member", status: "Active today", color: "#10b981" },
 ];
 
 export default function TeamPage() {
@@ -23,29 +23,29 @@ export default function TeamPage() {
       setCopied(true);
       showToast({
         type: "info",
-        title: "Team Collaboration Coming Soon",
-        description: "Preview invite link copied to clipboard.",
+        title: "Invite Link Copied",
+        description: "Team collaboration invites are in preview mode.",
       });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      showToast({ type: "info", title: "Team Collaboration Coming Soon" });
+      showToast({ type: "info", title: "Invite Link Preview Ready" });
     }
   };
 
   return (
     <AppShell title="Team">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="ff-glow-banner animate-fade-up flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div className="ff-hero-banner animate-fade-up flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C5CE7]/15 px-2.5 py-0.5 text-xs font-semibold text-[#6C5CE7] dark:text-[#A78BFA]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C5CE7]/15 px-2.5 py-0.5 text-xs font-semibold text-[#6C5CE7] dark:bg-white/10 dark:text-[#C4B5FD]">
               <Sparkles className="h-3.5 w-3.5" />
-              Team Collaboration · Coming Soon
+              Pro Workspace · 4 Seats
             </span>
-            <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-slate-50">
+            <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
               Workspace Members &amp; Access
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Manage workspace roles, permissions, and shared invite links.
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              Manage workspace roles, permissions, and shareable team invite links.
             </p>
           </div>
           <button
@@ -53,8 +53,8 @@ export default function TeamPage() {
             onClick={() =>
               showToast({
                 type: "info",
-                title: "Team Invites Coming Soon",
-                description: "Role-based member invitations are scheduled for Phase 2.",
+                title: "Invite Member (Preview)",
+                description: "Role-based email invitations are scheduled for Phase 2.",
               })
             }
             className="ff-btn-primary inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
@@ -64,7 +64,21 @@ export default function TeamPage() {
           </button>
         </div>
 
-        <div className="ff-card p-4">
+        {/* Workspace Stats Strip */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 animate-fade-up">
+          {[
+            { label: "Total Members", value: "4" },
+            { label: "Workspace Admins", value: "2" },
+            { label: "Shared Channels", value: "4" },
+          ].map((stat) => (
+            <div key={stat.label} className="ff-card p-4">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
+              <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-50">{stat.value}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="ff-card p-4 animate-fade-up">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-50">
               <Users className="h-4 w-4 text-[#6C5CE7]" />
@@ -79,7 +93,7 @@ export default function TeamPage() {
                   : "ff-surface text-slate-600 dark:text-slate-400"
               }`}
             >
-              Link Access: {inviteOpen ? "Enabled (Preview)" : "Disabled"}
+              Link Access: {inviteOpen ? "Enabled" : "Disabled"}
             </button>
           </div>
           {inviteOpen && (
@@ -93,7 +107,7 @@ export default function TeamPage() {
               <button
                 type="button"
                 onClick={handleCopyInvite}
-                className="ff-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:border-[#6C5CE7]/50 dark:text-slate-200"
+                className="ff-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-800 hover:border-[#6C5CE7]/50 dark:text-slate-200"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? "Copied" : "Copy"}
@@ -102,7 +116,7 @@ export default function TeamPage() {
           )}
         </div>
 
-        <div className="ff-card overflow-hidden">
+        <div className="ff-card overflow-hidden animate-fade-up">
           {TEAM_MEMBERS.map((member) => (
             <div
               key={member.email}
@@ -110,7 +124,7 @@ export default function TeamPage() {
             >
               <div className="flex items-center gap-3">
                 <div
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-white"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white"
                   style={{ backgroundColor: member.color }}
                 >
                   {member.name
@@ -122,7 +136,9 @@ export default function TeamPage() {
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">
                     {member.name}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{member.email}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {member.email} · {member.status}
+                  </p>
                 </div>
               </div>
               <span

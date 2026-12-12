@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { Bot, Calendar, Clock, Sparkles, Video } from "lucide-react";
+import { Bot, Calendar, CheckCircle2, Clock, Link2, Sparkles, Video } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
-import { AddToLiveMeetingModal } from "@/components/meetings/AddToLiveMeetingModal";
+import { useToast } from "@/hooks/useToast";
 
-const UPCOMING_PREVIEW = [
+const INITIAL_QUEUE = [
   {
     id: 1,
     title: "Weekly Design & Product Alignment",
@@ -33,96 +33,147 @@ const UPCOMING_PREVIEW = [
 ];
 
 export default function UpcomingPage() {
-  const [autoJoinMap, setAutoJoinMap] = useState<Record<number, boolean>>({
-    1: true,
-    2: true,
-    3: false,
-  });
-  const [liveModalOpen, setLiveModalOpen] = useState(false);
+  const { showToast } = useToast();
+  const [queue, setQueue] = useState(INITIAL_QUEUE);
+  const [meetingUrl, setMeetingUrl] = useState("");
+  const [botName, setBotName] = useState("Fred Notetaker");
+
+  const handleScheduleBot = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!meetingUrl.trim()) {
+      showToast({ type: "error", title: "Paste a Zoom, Google Meet, or Teams link" });
+      return;
+    }
+    const lower = meetingUrl.toLowerCase();
+    const platform = lower.includes("zoom")
+      ? "Zoom"
+      : lower.includes("meet.google")
+      ? "Google Meet"
+      : "MS Teams";
+
+    setQueue((prev) => [
+      {
+        id: Date.now(),
+        title: `${botName.trim() || "Fred Notetaker"} · Live Session`,
+        time: "Scheduled · Instant Preview",
+        platform,
+        attendees: 3,
+        autoJoin: true,
+      },
+      ...prev,
+    ]);
+    setMeetingUrl("");
+    showToast({
+      type: "info",
+      title: "Fred Bot Scheduled (Preview)",
+      description: `Added ${platform} preview to your upcoming queue.`,
+    });
+  };
 
   return (
-    <AppShell title="Upcoming Meetings">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="ff-glow-banner animate-fade-up flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+    <AppShell title="Upcoming">
+      <div className="mx-auto max-w-5xl space-y-6">
+        {/* Twilight Hero Banner */}
+        <div className="ff-hero-banner animate-fade-up flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C5CE7]/15 px-2.5 py-0.5 text-xs font-semibold text-[#6C5CE7] dark:text-[#A78BFA]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C5CE7]/15 px-2.5 py-0.5 text-xs font-semibold text-[#6C5CE7] dark:bg-white/10 dark:text-[#C4B5FD]">
               <Sparkles className="h-3.5 w-3.5" />
               Live Bot &amp; Calendar Sync · Coming Soon
             </span>
-            <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-slate-50">
-              Upcoming Calendar Meetings
+            <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+              Upcoming Calendar &amp; Fred Bot
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Preview how Fred Notetaker auto-joins scheduled Zoom, Google Meet, and Teams calls.
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              Schedule Fred Notetaker to auto-join Zoom, Google Meet, and Microsoft Teams calls.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setLiveModalOpen(true)}
-            className="ff-btn-primary inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
-          >
-            <Bot className="h-4 w-4" />
-            Add to Live Meeting
-          </button>
         </div>
 
-        <div className="space-y-3 animate-fade-up">
-          {UPCOMING_PREVIEW.map((item) => {
-            const enabled = autoJoinMap[item.id] ?? item.autoJoin;
-            return (
-              <div
-                key={item.id}
-                className="ff-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
+        {/* Interactive Schedule Fred Bot Card */}
+        <form onSubmit={handleScheduleBot} className="ff-card animate-fade-up p-5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-50">
+            <Bot className="h-4 w-4 text-[#6C5CE7]" />
+            Schedule Fred Bot
+          </div>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <div className="relative sm:col-span-6">
+              <Link2 className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <input
+                type="url"
+                value={meetingUrl}
+                onChange={(e) => setMeetingUrl(e.target.value)}
+                placeholder="Paste Zoom, Google Meet, or MS Teams URL..."
+                className="ff-surface w-full rounded-lg py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#6C5CE7] focus:outline-none dark:text-slate-100"
+              />
+            </div>
+            <div className="sm:col-span-3">
+              <input
+                type="text"
+                value={botName}
+                onChange={(e) => setBotName(e.target.value)}
+                placeholder="Bot name"
+                className="ff-surface w-full rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-[#6C5CE7] focus:outline-none dark:text-slate-100"
+              />
+            </div>
+            <div className="sm:col-span-3">
+              <button
+                type="submit"
+                className="ff-btn-primary flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
-                      {item.title}
-                    </h3>
-                    <span className="ff-surface rounded-full px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                      Preview
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-[#6C5CE7]" />
-                      {item.time}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Video className="h-3.5 w-3.5" />
-                      {item.platform}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5" />
-                      {item.attendees} invitees
-                    </span>
-                  </div>
-                </div>
+                <CheckCircle2 className="h-4 w-4" />
+                Add Fred Bot
+              </button>
+            </div>
+          </div>
+        </form>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAutoJoinMap((prev) => ({ ...prev, [item.id]: !enabled }))
-                  }
-                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                    enabled
-                      ? "border-[#6C5CE7]/50 bg-[#6C5CE7]/15 text-[#6C5CE7] dark:text-[#C4B5FD]"
-                      : "ff-surface text-slate-600 dark:text-slate-400"
-                  }`}
-                >
-                  <Bot className="h-3.5 w-3.5" />
-                  Auto-join: {enabled ? "On" : "Off"}
-                </button>
+        {/* Calendar Queue */}
+        <div className="space-y-3 animate-fade-up">
+          {queue.map((item) => (
+            <div
+              key={item.id}
+              className="ff-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
+            >
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                  {item.title}
+                </h3>
+                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5 text-[#6C5CE7]" />
+                    {item.time}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Video className="h-3.5 w-3.5" />
+                    {item.platform}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {item.attendees} invitees
+                  </span>
+                </div>
               </div>
-            );
-          })}
+
+              <button
+                type="button"
+                onClick={() =>
+                  setQueue((prev) =>
+                    prev.map((q) => (q.id === item.id ? { ...q, autoJoin: !q.autoJoin } : q))
+                  )
+                }
+                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  item.autoJoin
+                    ? "border-[#6C5CE7]/40 bg-[#6C5CE7]/15 text-[#6C5CE7] dark:text-[#C4B5FD]"
+                    : "ff-surface text-slate-600 dark:text-slate-400"
+                }`}
+              >
+                <Bot className="h-3.5 w-3.5" />
+                Auto-join: {item.autoJoin ? "On" : "Off"}
+              </button>
+            </div>
+          ))}
         </div>
       </div>
-
-      <AddToLiveMeetingModal
-        open={liveModalOpen}
-        onClose={() => setLiveModalOpen(false)}
-      />
     </AppShell>
   );
 }

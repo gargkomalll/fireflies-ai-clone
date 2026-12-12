@@ -167,31 +167,34 @@ export function MeetingsLibrary() {
   return (
     <AppShell title="Meetings">
       <div className="space-y-6">
-        {/* Page Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* Twilight Hero Header */}
+        <div className="ff-hero-banner animate-fade-up flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6C5CE7]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#6C5CE7] dark:bg-white/10 dark:text-[#C4B5FD]">
+              Workspace Library
+            </span>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
               Meetings Library
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-              Browse transcripts, AI summaries, chapters, and action items across your team.
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              Browse synced transcripts, AI summaries, chapters, soundbites, and action items.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => setLiveModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="ff-surface inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-800 hover:border-[#6C5CE7]/50 dark:text-slate-100"
             >
-              <Bot className="h-4 w-4 text-brand-600" />
+              <Bot className="h-4 w-4 text-[#6C5CE7]" />
               Add to Live
             </button>
             <button
               type="button"
               onClick={() => setUploadOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="ff-surface inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-800 hover:border-[#6C5CE7]/50 dark:text-slate-100"
             >
-              <Upload className="h-4 w-4 text-slate-500" />
+              <Upload className="h-4 w-4 text-[#6C5CE7]" />
               Upload Transcript
             </button>
             <button
@@ -200,7 +203,7 @@ export function MeetingsLibrary() {
                 setEditingMeeting(null);
                 setFormOpen(true);
               }}
-              className="ff-btn-primary inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium"
+              className="ff-btn-primary inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold"
             >
               <Plus className="h-4 w-4" />
               New Meeting

@@ -26,15 +26,15 @@ interface SidebarProps {
 
 const NAV_ITEMS = [
   { href: "/", label: "Home / Landing", icon: Home },
-  { href: "/meetings", label: "Meetings", icon: LayoutGrid, badge: "Live" },
-  { href: "/upcoming", label: "Upcoming", icon: CalendarClock, soon: true },
-  { href: "/recordings", label: "Uploads / Status", icon: Disc3, soon: true },
-  { href: "/playlists", label: "Soundbites & Playlists", icon: FolderKanban, soon: true },
-  { href: "/channels", label: "Channels", icon: Hash, soon: true },
+  { href: "/meetings", label: "Meetings", icon: LayoutGrid },
+  { href: "/upcoming", label: "Upcoming", icon: CalendarClock },
+  { href: "/recordings", label: "Uploads / Status", icon: Disc3 },
+  { href: "/playlists", label: "Soundbites & Playlists", icon: FolderKanban },
+  { href: "/channels", label: "Channels", icon: Hash },
   { href: "/search", label: "Global Search", icon: Search },
-  { href: "/integrations", label: "Integrations", icon: Plug, soon: true },
-  { href: "/team", label: "Team", icon: Users, soon: true },
-  { href: "/settings", label: "Settings", icon: Settings, soon: true },
+  { href: "/integrations", label: "Integrations", icon: Plug },
+  { href: "/team", label: "Team", icon: Users },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
@@ -55,7 +55,7 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white/95 backdrop-blur-xl transition-transform duration-200 dark:border-white/[0.09] dark:bg-[#0A0A0C]/95 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white/95 backdrop-blur-xl transition-transform duration-200 dark:border-white/[0.08] dark:bg-[#0A0A0C]/95 lg:static lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -109,38 +109,20 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
-                className={`group flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-all ${
+                className={`group flex items-center gap-2.5 rounded-xl border px-3 py-2 text-sm font-medium transition-all ${
                   active
-                    ? "bg-[#6C5CE7] text-white shadow-[0_2px_12px_rgba(108,92,231,0.35)]"
-                    : "text-slate-700 hover:bg-[#F1F3F9] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#181822] dark:hover:text-white"
+                    ? "border-[#6C5CE7]/25 bg-[#6C5CE7]/10 text-[#6C5CE7] dark:border-[#6C5CE7]/30 dark:bg-[#6C5CE7]/15 dark:text-[#A78BFA]"
+                    : "border-transparent text-slate-700 hover:bg-[#F1F3F9] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-[#181822] dark:hover:text-white"
                 }`}
               >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      active
-                        ? "text-white"
-                        : "text-slate-500 group-hover:text-[#6C5CE7] dark:text-slate-400"
-                    }`}
-                  />
-                  <span className="truncate">{item.label}</span>
-                </span>
-                {item.badge && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                      active
-                        ? "bg-white/20 text-white"
-                        : "bg-[#6C5CE7]/15 text-[#6C5CE7] dark:text-[#A78BFA]"
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-                {item.soon && !active && (
-                  <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-slate-500 dark:bg-white/[0.07] dark:text-slate-400">
-                    Soon
-                  </span>
-                )}
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${
+                    active
+                      ? "text-[#6C5CE7] dark:text-[#A78BFA]"
+                      : "text-slate-500 group-hover:text-[#6C5CE7] dark:text-slate-400"
+                  }`}
+                />
+                <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
@@ -148,7 +130,7 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
 
         <div className="border-t border-slate-200 p-3 dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5 rounded-xl bg-[#F1F3F9] px-2.5 py-2 dark:bg-[#121218]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#6C5CE7] text-xs font-semibold text-white">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#6C5CE7] to-[#4F46E5] text-xs font-semibold text-white">
               KG
             </div>
             <div className="min-w-0 flex-1">
