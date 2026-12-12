@@ -240,7 +240,7 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
         title: "Meeting deleted",
         description: `"${meeting.title}" was removed.`,
       });
-      router.push("/");
+      router.push("/meetings");
     } catch (errObj) {
       showToast({
         type: "error",
@@ -276,7 +276,7 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
             {error || "This meeting may have been deleted."}
           </p>
           <Link
-            href="/"
+            href="/meetings"
             className="mt-5 inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -393,7 +393,7 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
               <Link
-                href="/"
+                href="/meetings"
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-brand-600 dark:text-slate-400"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />

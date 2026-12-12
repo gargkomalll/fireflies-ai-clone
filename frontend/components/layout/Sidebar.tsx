@@ -24,7 +24,7 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/", label: "Home / Meetings", icon: Home, badge: "Live" },
+  { href: "/meetings", label: "Home / Meetings", icon: Home, badge: "Live" },
   { href: "/upcoming", label: "Upcoming", icon: CalendarClock },
   { href: "/recordings", label: "Uploads / Status", icon: Disc3 },
   { href: "/playlists", label: "Soundbites & Playlists", icon: FolderKanban },
@@ -39,8 +39,8 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
   const pathname = usePathname();
 
   const isActive = (href: string) => {
-    if (href === "/") {
-      return pathname === "/" || pathname.startsWith("/meetings");
+    if (href === "/meetings") {
+      return pathname.startsWith("/meetings");
     }
     return pathname.startsWith(href);
   };
@@ -54,12 +54,12 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white/95 backdrop-blur-xl transition-transform duration-200 dark:border-white/[0.08] dark:bg-[#0f1123]/95 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white/95 backdrop-blur-xl transition-transform duration-200 dark:border-white/[0.08] dark:bg-[#0A0A0C]/95 lg:static lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-slate-100 px-4 dark:border-white/[0.08]">
-          <Link href="/" onClick={onClose} className="flex items-center gap-2.5">
+          <Link href="/meetings" onClick={onClose} className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#6c5ce7] to-[#8b5cf6] text-white shadow-[0_0_16px_rgba(108,92,231,0.5)]">
               <Sparkles className="h-4 w-4" />
             </div>
@@ -136,8 +136,16 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
           })}
         </nav>
 
-        <div className="border-t border-slate-100 p-3 dark:border-slate-800">
-          <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 px-2.5 py-2 dark:bg-slate-800/60">
+        <div className="space-y-2 border-t border-slate-100 p-3 dark:border-white/[0.08]">
+          <Link
+            href="/"
+            onClick={onClose}
+            className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-brand-400 hover:text-brand-600 dark:border-white/[0.08] dark:bg-[#121216] dark:text-slate-300 dark:hover:text-white"
+          >
+            <span>← Marketing Home</span>
+            <span className="text-[10px] text-brand-400">fireflies.ai</span>
+          </Link>
+          <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 px-2.5 py-2 dark:bg-[#121216]">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
               KG
             </div>

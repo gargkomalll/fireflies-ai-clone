@@ -32,7 +32,7 @@ export function AppShell({ title, children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen overflow-x-hidden bg-[#f6f7fb] dark:bg-[#0b0d17]">
+    <div className="relative flex min-h-screen overflow-x-hidden bg-[#f6f7fb] dark:bg-[#0A0A0C]">
       {/* Cosmic Fireflies aurora mesh background */}
       <div
         aria-hidden="true"

@@ -1,5 +1,5 @@
-import { MeetingsLibrary } from "@/components/meetings/MeetingsLibrary";
+import { FirefliesLanding } from "@/components/landing/FirefliesLanding";
 
 export default function HomePage() {
-  return <MeetingsLibrary />;
+  return <FirefliesLanding />;
 }
