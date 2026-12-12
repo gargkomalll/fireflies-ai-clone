@@ -47,6 +47,17 @@ async def unhandled_exception_handler(_request: Request, exc: Exception):
     )
 
 
+@app.get("/")
+def root():
+    return {
+        "status": "ok",
+        "service": "Fireflies.ai Clone API",
+        "docs": "/docs",
+        "health": "/api/health",
+        "meetings": "/api/meetings",
+    }
+
+
 @app.get("/api/health")
 def health_check():
     return {"status": "ok", "service": "fireflies-ai-clone-api"}
