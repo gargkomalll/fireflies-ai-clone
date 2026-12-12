@@ -10,8 +10,17 @@
     color-scheme: dark;
   }
   body {
-    @apply bg-[#f8f9fc] text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-[#f6f7fb] text-slate-900 antialiased dark:bg-[#0b0d17] dark:text-slate-100;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+@layer utilities {
+  .ff-card {
+    @apply rounded-xl border border-slate-200/90 bg-white shadow-sm transition-all duration-200 dark:border-white/[0.08] dark:bg-[#131629]/95 dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)];
+  }
+  .ff-btn-primary {
+    @apply bg-gradient-to-r from-[#6c5ce7] to-[#8b5cf6] text-white shadow-[0_2px_14px_rgba(108,92,231,0.35)] transition-all duration-200 hover:brightness-110 active:scale-[0.98];
   }
 }
 
@@ -26,10 +35,10 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.3);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.55);
+  background: rgba(139, 92, 246, 0.55);
 }

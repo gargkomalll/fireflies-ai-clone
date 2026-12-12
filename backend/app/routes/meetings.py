@@ -13,6 +13,7 @@ from app.models import (
     MeetingSummary,
     MeetingTag,
     Participant,
+    Soundbite,
     Tag,
     TranscriptSegment,
 )
@@ -23,18 +24,24 @@ from app.schemas import (
     CommentOut,
     MeetingCreate,
     MeetingDetailOut,
+    MeetingIntelligenceOut,
     MeetingSummaryOut,
     MeetingUpdate,
     PaginatedMeetingsResponse,
+    SoundbiteCreate,
+    SoundbiteOut,
     TagCreate,
     TagOut,
     TranscriptSearchResponse,
     TranscriptSegmentOut,
+    TranscriptSegmentUpdate,
 )
+from app.services.intelligence_service import compute_meeting_intelligence
 from app.services.meeting_service import (
     attach_transcript_and_summary,
     build_meetings_query,
     compute_stats,
+    get_or_create_participant,
     get_or_create_tag,
     serialize_meeting_item,
     sync_meeting_participants,
@@ -473,3 +480,97 @@ def ask_meeting_ai(meeting_id: int, payload: AskAIRequest, db: Session = Depends
     overview = meeting.summary.overview if meeting.summary else (meeting.description or meeting.title)
     result = answer_meeting_question(meeting.title, overview, seg_dicts, payload.question)
     return AskAIResponse(**result)
+
+
+@router.get("/{meeting_id}/intelligence", response_model=MeetingIntelligenceOut)
+def get_meeting_intelligence(meeting_id: int, db: Session = Depends(get_db)):
+    meeting = _get_meeting_or_404(db, meeting_id)
+    data = compute_meeting_intelligence(meeting.transcript_segments)
+    return MeetingIntelligenceOut(**data)
+
+
+@router.patch("/{meeting_id}/transcript/{segment_id}", response_model=TranscriptSegmentOut)
+def update_transcript_segment(
+    meeting_id: int,
+    segment_id: int,
+    payload: TranscriptSegmentUpdate,
+    db: Session = Depends(get_db),
+):
+    if not db.get(Meeting, meeting_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting not found")
+    segment = db.scalar(
+        select(TranscriptSegment).where(
+            TranscriptSegment.id == segment_id,
+            TranscriptSegment.meeting_id == meeting_id,
+        )
+    )
+    if not segment:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Transcript segment not found")
+
+    if payload.text is not None:
+        segment.text = payload.text.strip()
+    if payload.speaker_name is not None:
+        clean_speaker = payload.speaker_name.strip()
+        segment.speaker_name = clean_speaker
+        participant = get_or_create_participant(db, clean_speaker)
+        segment.participant_id = participant.id
+        exists_link = db.scalar(
+            select(MeetingParticipant).where(
+                MeetingParticipant.meeting_id == meeting_id,
+                MeetingParticipant.participant_id == participant.id,
+            )
+        )
+        if not exists_link:
+            db.add(
+                MeetingParticipant(
+                    meeting_id=meeting_id,
+                    participant_id=participant.id,
+                    speaker_label=participant.name,
+                )
+            )
+
+    db.commit()
+    db.refresh(segment)
+    return segment
+
+
+@router.get("/{meeting_id}/soundbites", response_model=list[SoundbiteOut])
+def list_soundbites(meeting_id: int, db: Session = Depends(get_db)):
+    if not db.get(Meeting, meeting_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting not found")
+    return db.scalars(
+        select(Soundbite)
+        .where(Soundbite.meeting_id == meeting_id)
+        .order_by(Soundbite.start_time.asc(), Soundbite.id.asc())
+    ).all()
+
+
+@router.post(
+    "/{meeting_id}/soundbites",
+    response_model=SoundbiteOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_soundbite(
+    meeting_id: int,
+    payload: SoundbiteCreate,
+    db: Session = Depends(get_db),
+):
+    if not db.get(Meeting, meeting_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Meeting not found")
+    if payload.end_time <= payload.start_time:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="end_time must be greater than start_time",
+        )
+    sb = Soundbite(
+        meeting_id=meeting_id,
+        segment_id=payload.segment_id,
+        title=payload.title.strip(),
+        speaker_name=payload.speaker_name.strip() if payload.speaker_name else None,
+        start_time=round(payload.start_time, 2),
+        end_time=round(payload.end_time, 2),
+    )
+    db.add(sb)
+    db.commit()
+    db.refresh(sb)
+    return sb

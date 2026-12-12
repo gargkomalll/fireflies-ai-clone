@@ -3,7 +3,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import ActionItem, Comment, Meeting, Participant, Tag, TranscriptSegment
+from app.models import ActionItem, Comment, Meeting, Participant, Soundbite, Tag, TranscriptSegment
 from app.schemas import GlobalSearchHit, GlobalSearchResponse, ParticipantOut, TagOut
 
 router = APIRouter(tags=["participants-and-search"])
@@ -25,6 +25,16 @@ def delete_comment(comment_id: int, db: Session = Depends(get_db)):
     if not comment:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Comment not found")
     db.delete(comment)
+    db.commit()
+    return None
+
+
+@router.delete("/api/soundbites/{soundbite_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_soundbite(soundbite_id: int, db: Session = Depends(get_db)):
+    soundbite = db.get(Soundbite, soundbite_id)
+    if not soundbite:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Soundbite not found")
+    db.delete(soundbite)
     db.commit()
     return None
 

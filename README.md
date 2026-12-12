@@ -87,6 +87,7 @@ erDiagram
     MEETINGS ||--o{ ACTION_ITEMS : tracks
     PARTICIPANTS ||--o{ ACTION_ITEMS : assigned_to
     MEETINGS ||--o{ COMMENTS : has
+    MEETINGS ||--o{ SOUNDBITES : clips
     MEETINGS ||--o{ MEETING_TAGS : tagged
     TAGS ||--o{ MEETING_TAGS : categorizes
 ```
@@ -95,6 +96,7 @@ Key indexes:
 - `meetings(meeting_date)`, `meetings(title)`
 - `transcript_segments(meeting_id, segment_order)`
 - `action_items(meeting_id, status)`
+- `soundbites(meeting_id)`
 - `ON DELETE CASCADE` enforced via SQLite `PRAGMA foreign_keys=ON`.
 
 ---
@@ -111,9 +113,13 @@ Key indexes:
 | `PUT` | `/api/meetings/{id}` | Update title, date, duration, source, participants, tags |
 | `DELETE` | `/api/meetings/{id}` | Cascade-delete meeting and all child records |
 | `GET` | `/api/meetings/{id}/transcript` | List transcript segments (optional `speaker` filter) |
+| `PATCH` | `/api/meetings/{id}/transcript/{segment_id}` | Inline-edit segment text or speaker name |
 | `GET` | `/api/meetings/{id}/transcript/search?q=` | Search segments within a meeting |
 | `POST` | `/api/meetings/{id}/transcript/upload` | Replace transcript & regenerate summary |
 | `GET` | `/api/meetings/{id}/summary` | Retrieve AI/deterministic summary & chapters |
+| `GET` | `/api/meetings/{id}/intelligence` | Speaker talk time/WPM, smart filters, sentiment, topic tracker |
+| `GET/POST` | `/api/meetings/{id}/soundbites` | List or create timestamped soundbite clips |
+| `DELETE` | `/api/soundbites/{id}` | Delete a soundbite clip |
 | `GET/POST` | `/api/meetings/{id}/action-items` | List (optional `status`) or create action items |
 | `PUT/DELETE` | `/api/action-items/{id}` | Update status/fields or delete action item |
 | `GET` | `/api/participants` | List workspace participants |

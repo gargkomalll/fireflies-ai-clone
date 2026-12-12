@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Pause, Play, RotateCcw, RotateCw, Volume2 } from "lucide-react";
+import { Pause, Play, Repeat, RotateCcw, RotateCw, Volume2, X } from "lucide-react";
 import { formatTimestamp } from "@/lib/format";
+import type { ActivePlaybackRange } from "@/hooks/useMeetingPlayer";
 
 interface AudioPlayerProps {
   currentTime: number;
@@ -10,6 +11,8 @@ interface AudioPlayerProps {
   isPlaying: boolean;
   playbackRate: number;
   activeSpeaker?: string;
+  activeRange?: ActivePlaybackRange | null;
+  onClearRange?: () => void;
   onTogglePlay: () => void;
   onSeek: (seconds: number) => void;
   onRateChange: (rate: number) => void;
@@ -23,6 +26,8 @@ export function AudioPlayer({
   isPlaying,
   playbackRate,
   activeSpeaker,
+  activeRange,
+  onClearRange,
   onTogglePlay,
   onSeek,
   onRateChange,
@@ -31,6 +36,27 @@ export function AudioPlayer({
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      {activeRange && (
+        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-200">
+          <span className="flex items-center gap-1.5 truncate">
+            <Repeat className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">
+              Looping clip: <strong>{activeRange.title}</strong> (
+              {formatTimestamp(activeRange.start)} – {formatTimestamp(activeRange.end)})
+            </span>
+          </span>
+          {onClearRange && (
+            <button
+              type="button"
+              onClick={onClearRange}
+              className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 hover:bg-brand-100 dark:hover:bg-brand-500/25"
+            >
+              <X className="h-3 w-3" />
+              Exit
+            </button>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <button
@@ -47,7 +73,7 @@ export function AudioPlayer({
             type="button"
             onClick={onTogglePlay}
             aria-label={isPlaying ? "Pause playback" : "Start playback"}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm transition-transform hover:bg-brand-700 active:scale-95"
+            className="ff-btn-primary flex h-10 w-10 items-center justify-center rounded-full"
           >
             {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
           </button>
@@ -75,8 +101,18 @@ export function AudioPlayer({
 
         <div className="flex items-center gap-2.5">
           {activeSpeaker && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-medium text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
-              <Volume2 className={`h-3 w-3 ${isPlaying ? "animate-pulse" : ""}`} />
+            <span className="hidden sm:inline-flex items-center gap-2 rounded-full border border-brand-200/70 bg-brand-50 px-2.5 py-1 text-[11px] font-medium text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/15 dark:text-brand-200">
+              <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
+                {[0, 1, 2, 3].map((bar) => (
+                  <span
+                    key={bar}
+                    className={`w-[2px] rounded-full bg-brand-500 transition-all ${
+                      isPlaying ? "h-3.5 animate-eq-bar" : "h-1.5 opacity-60"
+                    }`}
+                    style={{ animationDelay: `${bar * 0.14}s` }}
+                  />
+                ))}
+              </span>
               {activeSpeaker}
             </span>
           )}

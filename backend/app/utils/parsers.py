@@ -186,7 +186,10 @@ def parse_vtt_transcript(content: str) -> ParsedTranscriptResult:
 
 
 def parse_json_transcript(content: str) -> ParsedTranscriptResult:
-    data = json.loads(content)
+    try:
+        data = json.loads(content)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Malformed JSON file: {exc.msg}") from exc
     suggested_title: str | None = None
     raw_items: list = []
 

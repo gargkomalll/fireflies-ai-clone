@@ -137,3 +137,46 @@ export interface AskAIResponse {
     text: string;
   }[];
 }
+
+export interface Soundbite {
+  id: number;
+  meeting_id: number;
+  segment_id?: number | null;
+  title: string;
+  speaker_name?: string | null;
+  start_time: number;
+  end_time: number;
+  created_at: string;
+}
+
+export interface SpeakerAnalytics {
+  speaker_name: string;
+  talk_seconds: number;
+  talk_percentage: number;
+  word_count: number;
+  wpm: number;
+  segment_count: number;
+}
+
+export interface MeetingIntelligence {
+  speakers: SpeakerAnalytics[];
+  smart_filters: {
+    questions: number[];
+    metrics: number[];
+    dates: number[];
+    action_cues: number[];
+  };
+  sentiment: {
+    positive_count: number;
+    neutral_count: number;
+    negative_count: number;
+    positive_segment_ids: number[];
+    neutral_segment_ids: number[];
+    negative_segment_ids: number[];
+  };
+  topics: {
+    term: string;
+    count: number;
+    segment_ids: number[];
+  }[];
+}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
+  BarChart3,
   Calendar,
   Check,
   CheckSquare,
@@ -16,6 +17,8 @@ import {
   Pencil,
   Plus,
   Printer,
+  Scissors,
+  Share2,
   Sparkles,
   Tag as TagIcon,
   Trash2,
@@ -36,7 +39,9 @@ import type {
   ActionItem,
   CommentItem,
   MeetingDetail,
+  MeetingIntelligence,
   MeetingSummary,
+  Soundbite,
   TranscriptSegment,
 } from "@/types/meeting";
 import { AppShell } from "@/components/layout/AppShell";
@@ -50,6 +55,12 @@ import { SummarySection } from "./SummarySection";
 import { ActionItemsSection } from "./ActionItemsSection";
 import { AskAIPanel } from "./AskAIPanel";
 import { CommentsPanel } from "./CommentsPanel";
+import {
+  ActiveIntelligenceFilter,
+  ConversationIntelligencePanel,
+} from "./ConversationIntelligencePanel";
+import { SoundbitesPanel } from "./SoundbitesPanel";
+import { ShareModal } from "./ShareModal";
 
 interface MeetingDetailViewProps {
   meetingId: number;
@@ -65,6 +76,11 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
   const [summary, setSummary] = useState<MeetingSummary | null>(null);
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [comments, setComments] = useState<CommentItem[]>([]);
+  const [intelligence, setIntelligence] = useState<MeetingIntelligence | null>(null);
+  const [soundbites, setSoundbites] = useState<Soundbite[]>([]);
+  const [smartFilter, setSmartFilter] = useState<ActiveIntelligenceFilter | null>(null);
+  const [clipSegment, setClipSegment] = useState<TranscriptSegment | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,12 +104,14 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
     setLoading(true);
     setError(null);
     try {
-      const [m, tr, sm, ai, cm] = await Promise.all([
+      const [m, tr, sm, ai, cm, intel, sbs] = await Promise.all([
         api.getMeeting(meetingId),
         api.getTranscript(meetingId),
         api.getSummary(meetingId),
         api.getActionItems(meetingId),
         api.listComments(meetingId),
+        api.getIntelligence(meetingId),
+        api.listSoundbites(meetingId),
       ]);
       setMeeting(m);
       setTitleDraft(m.title);
@@ -101,6 +119,8 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
       setSummary(sm);
       setActionItems(ai);
       setComments(cm);
+      setIntelligence(intel);
+      setSoundbites(sbs);
     } catch (errObj) {
       setError(errObj instanceof Error ? errObj.message : "Meeting not found");
     } finally {
@@ -270,10 +290,21 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
   const rightTabs = [
     { id: "summary", label: "Summary", icon: <Sparkles className="h-3.5 w-3.5" /> },
     {
+      id: "intelligence",
+      label: "Smart Search",
+      icon: <BarChart3 className="h-3.5 w-3.5" />,
+    },
+    {
       id: "actions",
-      label: "Action Items",
+      label: "Actions",
       badge: actionItems.length,
       icon: <CheckSquare className="h-3.5 w-3.5" />,
+    },
+    {
+      id: "soundbites",
+      label: "Clips",
+      badge: soundbites.length,
+      icon: <Scissors className="h-3.5 w-3.5" />,
     },
     { id: "ask", label: "Ask AI", icon: <Sparkles className="h-3.5 w-3.5" /> },
     {
@@ -293,10 +324,21 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
       icon: <FileText className="h-3.5 w-3.5" />,
     },
     {
+      id: "intelligence",
+      label: "Smart Search",
+      icon: <BarChart3 className="h-3.5 w-3.5" />,
+    },
+    {
       id: "actions",
       label: "Actions",
       badge: actionItems.length,
       icon: <CheckSquare className="h-3.5 w-3.5" />,
+    },
+    {
+      id: "soundbites",
+      label: "Clips",
+      badge: soundbites.length,
+      icon: <Scissors className="h-3.5 w-3.5" />,
     },
     { id: "ask", label: "Ask AI", icon: <Sparkles className="h-3.5 w-3.5" /> },
     {
@@ -309,6 +351,38 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
 
   const handleSeek = (sec: number) => {
     player.seekTo(sec);
+  };
+
+  const handleSelectSmartFilter = (filter: ActiveIntelligenceFilter | null) => {
+    setSmartFilter(filter);
+    if (filter && filter.segmentIds.length > 0) {
+      const firstSeg = segments.find((s) => s.id === filter.segmentIds[0]);
+      if (firstSeg) player.seekTo(firstSeg.start_time);
+    }
+  };
+
+  const handleUpdateSegment = async (
+    segmentId: number,
+    payload: { speaker_name: string; text: string }
+  ) => {
+    try {
+      const updated = await api.updateTranscriptSegment(meeting.id, segmentId, payload);
+      setSegments((prev) => prev.map((s) => (s.id === segmentId ? updated : s)));
+      const intel = await api.getIntelligence(meeting.id);
+      setIntelligence(intel);
+      showToast({ type: "success", title: "Transcript line updated" });
+    } catch (errObj) {
+      showToast({
+        type: "error",
+        title: "Could not update segment",
+        description: errObj instanceof Error ? errObj.message : "Error",
+      });
+    }
+  };
+
+  const refreshSoundbites = async () => {
+    const sbs = await api.listSoundbites(meeting.id);
+    setSoundbites(sbs);
   };
 
   return (
@@ -464,6 +538,14 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
 
             {/* Header Actions */}
             <div className="relative flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-700"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                Share
+              </button>
               <a
                 href={api.getExportUrl(meeting.id, "md")}
                 className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
@@ -564,6 +646,8 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
             isPlaying={player.isPlaying}
             playbackRate={player.playbackRate}
             activeSpeaker={activeSpeaker}
+            activeRange={player.activeRange}
+            onClearRange={player.clearRange}
             onTogglePlay={player.togglePlay}
             onSeek={handleSeek}
             onRateChange={player.setPlaybackRate}
@@ -586,10 +670,27 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
               segments={segments}
               participants={meeting.participants}
               activeSegmentId={player.activeSegmentId}
+              smartFilter={smartFilter}
+              onClearSmartFilter={() => setSmartFilter(null)}
               onSeekToSegment={(seg) => handleSeek(seg.start_time)}
               onCommentSegment={(seg) => {
                 setHighlightedSegment(seg);
                 setMobileTab("comments");
+              }}
+              onClipSoundbite={(seg) => {
+                setClipSegment(seg);
+                setMobileTab("soundbites");
+              }}
+              onUpdateSegment={handleUpdateSegment}
+            />
+          )}
+          {mobileTab === "intelligence" && (
+            <ConversationIntelligencePanel
+              intelligence={intelligence}
+              activeFilter={smartFilter}
+              onSelectFilter={(f) => {
+                handleSelectSmartFilter(f);
+                if (f) setMobileTab("transcript");
               }}
             />
           )}
@@ -599,6 +700,19 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
               items={actionItems}
               participants={meeting.participants}
               onRefresh={refreshActionItems}
+            />
+          )}
+          {mobileTab === "soundbites" && (
+            <SoundbitesPanel
+              meetingId={meeting.id}
+              durationSeconds={player.duration}
+              soundbites={soundbites}
+              prefillSegment={clipSegment}
+              activeRange={player.activeRange}
+              onClearPrefill={() => setClipSegment(null)}
+              onPlayRange={player.playRange}
+              onClearRange={player.clearRange}
+              onRefresh={refreshSoundbites}
             />
           )}
           {mobileTab === "ask" && (
@@ -625,6 +739,8 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
               isPlaying={player.isPlaying}
               playbackRate={player.playbackRate}
               activeSpeaker={activeSpeaker}
+              activeRange={player.activeRange}
+              onClearRange={player.clearRange}
               onTogglePlay={player.togglePlay}
               onSeek={handleSeek}
               onRateChange={player.setPlaybackRate}
@@ -634,15 +750,22 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
               segments={segments}
               participants={meeting.participants}
               activeSegmentId={player.activeSegmentId}
+              smartFilter={smartFilter}
+              onClearSmartFilter={() => setSmartFilter(null)}
               onSeekToSegment={(seg) => handleSeek(seg.start_time)}
               onCommentSegment={(seg) => {
                 setHighlightedSegment(seg);
                 setRightTab("comments");
               }}
+              onClipSoundbite={(seg) => {
+                setClipSegment(seg);
+                setRightTab("soundbites");
+              }}
+              onUpdateSegment={handleUpdateSegment}
             />
           </div>
 
-          {/* Right Panel: Summary / Action Items / Ask AI / Notes */}
+          {/* Right Panel: Summary / Smart Search / Actions / Soundbites / Ask AI / Notes */}
           <div className="space-y-4 lg:col-span-5">
             <div className="rounded-xl border border-slate-200 bg-white px-2 pt-1 shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <Tabs tabs={rightTabs} activeTab={rightTab} onChange={setRightTab} />
@@ -656,12 +779,34 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
               />
             )}
 
+            {rightTab === "intelligence" && (
+              <ConversationIntelligencePanel
+                intelligence={intelligence}
+                activeFilter={smartFilter}
+                onSelectFilter={handleSelectSmartFilter}
+              />
+            )}
+
             {rightTab === "actions" && (
               <ActionItemsSection
                 meetingId={meeting.id}
                 items={actionItems}
                 participants={meeting.participants}
                 onRefresh={refreshActionItems}
+              />
+            )}
+
+            {rightTab === "soundbites" && (
+              <SoundbitesPanel
+                meetingId={meeting.id}
+                durationSeconds={player.duration}
+                soundbites={soundbites}
+                prefillSegment={clipSegment}
+                activeRange={player.activeRange}
+                onClearPrefill={() => setClipSegment(null)}
+                onPlayRange={player.playRange}
+                onClearRange={player.clearRange}
+                onRefresh={refreshSoundbites}
               />
             )}
 
@@ -681,6 +826,13 @@ export function MeetingDetailView({ meetingId }: MeetingDetailViewProps) {
           </div>
         </div>
       </div>
+
+      <ShareModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        meetingTitle={meeting.title}
+        meetingId={meeting.id}
+      />
 
       <MeetingFormModal
         open={editModalOpen}

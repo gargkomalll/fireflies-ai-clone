@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import {
   Bookmark,
   CheckCircle2,
@@ -10,6 +10,15 @@ import {
 } from "lucide-react";
 import { formatTimestamp } from "@/lib/format";
 import type { MeetingSummary } from "@/types/meeting";
+
+type SummaryLens = "executive" | "sales" | "engineering" | "bullets";
+
+const LENS_OPTIONS: { id: SummaryLens; label: string; subtitle: string }[] = [
+  { id: "executive", label: "Executive Brief", subtitle: "Balanced high-level overview & decisions" },
+  { id: "sales", label: "Sales / Discovery", subtitle: "Customer pain points, next steps & outcomes" },
+  { id: "engineering", label: "Engineering Standup", subtitle: "Technical blockers, architecture & delivery" },
+  { id: "bullets", label: "Bullet Digest", subtitle: "Rapid-scan takeaways & action checklist" },
+];
 
 interface SummarySectionProps {
   summary: MeetingSummary | null;
@@ -22,30 +31,75 @@ export function SummarySection({
   currentTime,
   onSeek,
 }: SummarySectionProps) {
+  const [lens, setLens] = useState<SummaryLens>("executive");
+
   if (!summary) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+      <div className="ff-card p-6 text-center text-sm text-slate-500">
         Summary is not available for this meeting yet.
       </div>
     );
   }
 
+  const activeLensMeta = LENS_OPTIONS.find((l) => l.id === lens) || LENS_OPTIONS[0];
+
   return (
     <div className="space-y-4">
+      {/* Summary Lens Switcher */}
+      <div className="ff-card p-3.5 animate-fade-up">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+            AI Summary Lens
+          </span>
+          <span className="text-[11px] text-slate-400">{activeLensMeta.subtitle}</span>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {LENS_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setLens(opt.id)}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
+                lens === opt.id
+                  ? "bg-brand-600 text-white shadow-[0_0_12px_rgba(108,92,231,0.4)]"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.1]"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Overview */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="ff-card p-4 animate-fade-up">
         <div className="flex items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Sparkles className="h-4 w-4 text-brand-600 dark:text-brand-200" />
-            Meeting Overview
+            <Sparkles className="h-4 w-4 text-brand-500 dark:text-brand-400" />
+            {lens === "sales"
+              ? "Discovery & Stakeholder Context"
+              : lens === "engineering"
+              ? "Technical Context & Scope"
+              : lens === "bullets"
+              ? "TL;DR Digest"
+              : "Meeting Overview"}
           </h3>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500 dark:bg-white/[0.06] dark:text-slate-400">
             {summary.generated_by}
           </span>
         </div>
-        <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          {summary.overview}
-        </p>
+        {lens === "bullets" ? (
+          <ul className="mt-2.5 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+            <li>• {summary.overview}</li>
+            {summary.decisions_made.slice(0, 2).map((d, i) => (
+              <li key={i}>• Decision: {d}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {summary.overview}
+          </p>
+        )}
       </div>
 
       {/* Key Takeaways */}

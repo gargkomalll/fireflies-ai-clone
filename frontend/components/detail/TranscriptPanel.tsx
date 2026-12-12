@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Filter } from "lucide-react";
+import { ChevronDown, ChevronUp, Filter, X } from "lucide-react";
 import type { Participant, TranscriptSegment } from "@/types/meeting";
+import type { ActiveIntelligenceFilter } from "./ConversationIntelligencePanel";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { TranscriptSegmentRow } from "./TranscriptSegmentRow";
 
@@ -10,8 +11,15 @@ interface TranscriptPanelProps {
   segments: TranscriptSegment[];
   participants: Participant[];
   activeSegmentId: number | null;
+  smartFilter?: ActiveIntelligenceFilter | null;
+  onClearSmartFilter?: () => void;
   onSeekToSegment: (segment: TranscriptSegment) => void;
   onCommentSegment?: (segment: TranscriptSegment) => void;
+  onClipSoundbite?: (segment: TranscriptSegment) => void;
+  onUpdateSegment?: (
+    segmentId: number,
+    payload: { speaker_name: string; text: string }
+  ) => Promise<void>;
 }
 
 const FALLBACK_COLORS = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899"];
@@ -31,8 +39,12 @@ export function TranscriptPanel({
   segments,
   participants,
   activeSegmentId,
+  smartFilter,
+  onClearSmartFilter,
   onSeekToSegment,
   onCommentSegment,
+  onClipSoundbite,
+  onUpdateSegment,
 }: TranscriptPanelProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [speakerFilter, setSpeakerFilter] = useState("all");
@@ -47,9 +59,16 @@ export function TranscriptPanel({
   }, [segments]);
 
   const filteredSegments = useMemo(() => {
-    if (speakerFilter === "all") return segments;
-    return segments.filter((s) => s.speaker_name === speakerFilter);
-  }, [segments, speakerFilter]);
+    let list = segments;
+    if (speakerFilter !== "all") {
+      list = list.filter((s) => s.speaker_name === speakerFilter);
+    }
+    if (smartFilter) {
+      const idSet = new Set(smartFilter.segmentIds);
+      list = list.filter((s) => idSet.has(s.id));
+    }
+    return list;
+  }, [segments, speakerFilter, smartFilter]);
 
   const matchedIds = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -168,6 +187,24 @@ export function TranscriptPanel({
             Auto-scroll: {autoScroll ? "On" : "Off"}
           </button>
         </div>
+
+        {smartFilter && (
+          <div className="mt-2.5 flex items-center justify-between rounded-lg border border-brand-200 bg-brand-50/70 px-3 py-1.5 text-xs font-medium text-brand-700 dark:border-brand-500/40 dark:bg-brand-500/15 dark:text-brand-200">
+            <span>
+              Smart Filter: <strong>{smartFilter.label}</strong> ({filteredSegments.length} lines)
+            </span>
+            {onClearSmartFilter && (
+              <button
+                type="button"
+                onClick={onClearSmartFilter}
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-brand-100 dark:hover:bg-brand-500/25"
+              >
+                <X className="h-3 w-3" />
+                Clear
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="custom-scrollbar max-h-[560px] min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
@@ -187,6 +224,8 @@ export function TranscriptPanel({
               searchQuery={searchQuery}
               onSelect={onSeekToSegment}
               onCommentSegment={onCommentSegment}
+              onClipSoundbite={onClipSoundbite}
+              onUpdateSegment={onUpdateSegment}
               segmentRef={(el) => {
                 if (el) rowRefs.current.set(seg.id, el);
                 else rowRefs.current.delete(seg.id);

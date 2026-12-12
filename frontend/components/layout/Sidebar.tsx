@@ -13,6 +13,7 @@ import {
   Search,
   Settings,
   Sparkles,
+  Users,
   X,
 } from "lucide-react";
 
@@ -23,13 +24,14 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/", label: "Meetings", icon: Home, badge: "Live" },
-  { href: "/upcoming", label: "Upcoming Meetings", icon: CalendarClock },
-  { href: "/recordings", label: "Recordings", icon: Disc3 },
-  { href: "/playlists", label: "Playlists", icon: FolderKanban },
+  { href: "/", label: "Home / Meetings", icon: Home, badge: "Live" },
+  { href: "/upcoming", label: "Upcoming", icon: CalendarClock },
+  { href: "/recordings", label: "Uploads / Status", icon: Disc3 },
+  { href: "/playlists", label: "Soundbites & Playlists", icon: FolderKanban },
   { href: "/channels", label: "Channels", icon: Hash },
   { href: "/search", label: "Search", icon: Search },
   { href: "/integrations", label: "Integrations", icon: Plug },
+  { href: "/team", label: "Team", icon: Users },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -52,13 +54,13 @@ export function Sidebar({ open, onClose, onOpenGlobalSearch }: SidebarProps) {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-slate-200 bg-white transition-transform duration-200 dark:border-slate-800 dark:bg-slate-900 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white/95 backdrop-blur-xl transition-transform duration-200 dark:border-white/[0.08] dark:bg-[#0f1123]/95 lg:static lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-slate-100 px-4 dark:border-slate-800">
+        <div className="flex h-16 items-center justify-between border-b border-slate-100 px-4 dark:border-white/[0.08]">
           <Link href="/" onClick={onClose} className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#6c5ce7] to-[#8b5cf6] text-white shadow-[0_0_16px_rgba(108,92,231,0.5)]">
               <Sparkles className="h-4 w-4" />
             </div>
             <div className="leading-tight">

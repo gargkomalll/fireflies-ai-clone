@@ -3,10 +3,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TranscriptSegment } from "@/types/meeting";
 
+export interface ActivePlaybackRange {
+  id?: number;
+  title: string;
+  start: number;
+  end: number;
+}
+
 export function useMeetingPlayer(durationSeconds: number, segments: TranscriptSegment[]) {
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const [activeRange, setActiveRange] = useState<ActivePlaybackRange | null>(null);
   const lastTickRef = useRef<number | null>(null);
 
   const safeDuration = useMemo(() => {
@@ -30,6 +38,10 @@ export function useMeetingPlayer(durationSeconds: number, segments: TranscriptSe
 
       setCurrentTime((t) => {
         const next = t + deltaSeconds;
+        if (activeRange && next >= activeRange.end) {
+          // Loop cleanly inside the selected soundbite range
+          return activeRange.start;
+        }
         if (next >= safeDuration) {
           setIsPlaying(false);
           return safeDuration;
@@ -39,15 +51,33 @@ export function useMeetingPlayer(durationSeconds: number, segments: TranscriptSe
     }, 100);
 
     return () => window.clearInterval(timer);
-  }, [isPlaying, playbackRate, safeDuration]);
+  }, [isPlaying, playbackRate, safeDuration, activeRange]);
 
   const seekTo = useCallback(
     (seconds: number) => {
       const clamped = Math.max(0, Math.min(safeDuration, seconds));
+      if (activeRange && (clamped < activeRange.start || clamped > activeRange.end)) {
+        setActiveRange(null);
+      }
       setCurrentTime(clamped);
+    },
+    [safeDuration, activeRange]
+  );
+
+  const playRange = useCallback(
+    (range: ActivePlaybackRange) => {
+      const start = Math.max(0, Math.min(safeDuration, range.start));
+      const end = Math.max(start + 1, Math.min(safeDuration, range.end));
+      setActiveRange({ ...range, start, end });
+      setCurrentTime(start);
+      setIsPlaying(true);
     },
     [safeDuration]
   );
+
+  const clearRange = useCallback(() => {
+    setActiveRange(null);
+  }, []);
 
   const togglePlay = useCallback(() => {
     setIsPlaying((prev) => {
@@ -83,9 +113,12 @@ export function useMeetingPlayer(durationSeconds: number, segments: TranscriptSe
     isPlaying,
     playbackRate,
     activeSegmentId,
+    activeRange,
     setIsPlaying,
     setPlaybackRate,
     seekTo,
+    playRange,
+    clearRange,
     togglePlay,
   };
 }

@@ -58,6 +58,9 @@ class Meeting(Base):
     meeting_tags: Mapped[list["MeetingTag"]] = relationship(
         back_populates="meeting", cascade="all, delete-orphan", passive_deletes=True
     )
+    soundbites: Mapped[list["Soundbite"]] = relationship(
+        back_populates="meeting", cascade="all, delete-orphan", passive_deletes=True
+    )
 
 
 class Participant(Base):
@@ -192,3 +195,21 @@ class MeetingTag(Base):
 
     meeting: Mapped["Meeting"] = relationship(back_populates="meeting_tags")
     tag: Mapped["Tag"] = relationship(back_populates="meeting_tags")
+
+
+class Soundbite(Base):
+    __tablename__ = "soundbites"
+    __table_args__ = (Index("ix_soundbites_meeting", "meeting_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    meeting_id: Mapped[int] = mapped_column(ForeignKey("meetings.id", ondelete="CASCADE"), nullable=False)
+    segment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("transcript_segments.id", ondelete="SET NULL"), nullable=True
+    )
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    speaker_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    start_time: Mapped[float] = mapped_column(Float, nullable=False)
+    end_time: Mapped[float] = mapped_column(Float, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    meeting: Mapped["Meeting"] = relationship(back_populates="soundbites")

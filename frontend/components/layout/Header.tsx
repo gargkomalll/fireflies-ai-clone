@@ -4,9 +4,11 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   Bell,
+  Bot,
   HelpCircle,
   Menu,
   Moon,
+  Plus,
   Search,
   Settings,
   Sun,
@@ -17,25 +19,33 @@ interface HeaderProps {
   title: string;
   onOpenSidebar: () => void;
   onOpenGlobalSearch: () => void;
+  onOpenLiveModal: () => void;
+  onOpenUploadModal: () => void;
 }
 
-export function Header({ title, onOpenSidebar, onOpenGlobalSearch }: HeaderProps) {
+export function Header({
+  title,
+  onOpenSidebar,
+  onOpenGlobalSearch,
+  onOpenLiveModal,
+  onOpenUploadModal,
+}: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const [showHelp, setShowHelp] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/90 bg-white/90 px-4 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#0f1123]/85 sm:px-6">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenSidebar}
           aria-label="Open navigation menu"
-          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-slate-800"
+          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-white/[0.06]"
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="truncate text-base font-semibold text-slate-900 dark:text-slate-100 sm:text-lg">
+        <h1 className="truncate text-base font-semibold text-slate-900 dark:text-white sm:text-lg">
           {title}
         </h1>
       </div>
@@ -44,16 +54,39 @@ export function Header({ title, onOpenSidebar, onOpenGlobalSearch }: HeaderProps
         <button
           type="button"
           onClick={onOpenGlobalSearch}
-          className="hidden sm:flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500 hover:border-brand-200 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          className="hidden md:flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500 transition-all hover:border-brand-400 hover:shadow-[0_0_12px_rgba(139,92,246,0.2)] dark:border-white/[0.1] dark:bg-[#181c33] dark:text-slate-300"
         >
-          <Search className="h-3.5 w-3.5 text-slate-400" />
-          <span>Search all meetings...</span>
+          <Search className="h-3.5 w-3.5 text-brand-400" />
+          <span>Ask or search meetings...</span>
+          <kbd className="ml-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400 ring-1 ring-slate-200 dark:bg-[#0f1123] dark:ring-white/10">
+            ⌘K
+          </kbd>
         </button>
+
+        <button
+          type="button"
+          onClick={onOpenLiveModal}
+          title="Add to Live Meeting"
+          className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-400 dark:border-white/[0.1] dark:bg-[#181c33] dark:text-slate-200"
+        >
+          <Bot className="h-3.5 w-3.5 text-brand-400" />
+          <span className="hidden lg:inline">Add to Live</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenUploadModal}
+          className="ff-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Capture / Upload</span>
+        </button>
+
         <button
           type="button"
           onClick={onOpenGlobalSearch}
           aria-label="Search meetings"
-          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 sm:hidden dark:text-slate-400 dark:hover:bg-slate-800"
+          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 md:hidden dark:text-slate-400 dark:hover:bg-white/[0.06]"
         >
           <Search className="h-4 w-4" />
         </button>

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity,
+  Bot,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -30,6 +31,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { MeetingRow } from "./MeetingRow";
 import { UploadTranscriptModal } from "./UploadTranscriptModal";
 import { MeetingFormModal } from "./MeetingFormModal";
+import { AddToLiveMeetingModal } from "./AddToLiveMeetingModal";
 
 export function MeetingsLibrary() {
   const router = useRouter();
@@ -55,6 +57,7 @@ export function MeetingsLibrary() {
   const [error, setError] = useState<string | null>(null);
 
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [liveModalOpen, setLiveModalOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editingMeeting, setEditingMeeting] = useState<MeetingListItem | null>(null);
   const [deletingMeeting, setDeletingMeeting] = useState<MeetingListItem | null>(null);
@@ -177,6 +180,14 @@ export function MeetingsLibrary() {
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
+              onClick={() => setLiveModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <Bot className="h-4 w-4 text-brand-600" />
+              Add to Live
+            </button>
+            <button
+              type="button"
               onClick={() => setUploadOpen(true)}
               className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
@@ -189,7 +200,7 @@ export function MeetingsLibrary() {
                 setEditingMeeting(null);
                 setFormOpen(true);
               }}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-brand-700"
+              className="ff-btn-primary inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium"
             >
               <Plus className="h-4 w-4" />
               New Meeting
@@ -203,61 +214,61 @@ export function MeetingsLibrary() {
         {/* Stat Cards */}
         {stats && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="ff-card animate-fade-up p-4 hover:-translate-y-0.5 hover:border-brand-400/50">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Total Meetings
                 </span>
-                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-200">
+                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
                   <FileAudio className="h-4 w-4" />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
+              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                 {stats.total_meetings}
               </p>
               <p className="mt-0.5 text-xs text-slate-400">Stored in SQLite</p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="ff-card animate-fade-up p-4 hover:-translate-y-0.5 hover:border-brand-400/50" style={{ animationDelay: "60ms" }}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Total Duration
                 </span>
-                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-200">
+                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
                   <Clock className="h-4 w-4" />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
+              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                 {formatTotalHours(stats.total_duration_seconds)}
               </p>
               <p className="mt-0.5 text-xs text-slate-400">Recorded meeting audio</p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="ff-card animate-fade-up p-4 hover:-translate-y-0.5 hover:border-brand-400/50" style={{ animationDelay: "120ms" }}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Participants
                 </span>
-                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-200">
+                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
                   <Users className="h-4 w-4" />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
+              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                 {stats.total_participants}
               </p>
               <p className="mt-0.5 text-xs text-slate-400">Unique team speakers</p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="ff-card animate-fade-up p-4 hover:-translate-y-0.5 hover:border-brand-400/50" style={{ animationDelay: "180ms" }}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Recent Activity (7d)
                 </span>
-                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-200">
+                <span className="rounded-lg bg-brand-50 p-1.5 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
                   <Activity className="h-4 w-4" />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
+              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
                 {stats.recent_meetings_7d}
               </p>
               <p className="mt-0.5 text-xs text-slate-400">
@@ -494,6 +505,11 @@ export function MeetingsLibrary() {
           await loadMeetings();
           await loadFacets();
         }}
+      />
+
+      <AddToLiveMeetingModal
+        open={liveModalOpen}
+        onClose={() => setLiveModalOpen(false)}
       />
 
       <ConfirmDialog

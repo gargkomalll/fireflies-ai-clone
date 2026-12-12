@@ -146,3 +146,45 @@ def test_global_search_and_ask_ai():
     assert ask.status_code == 200
     assert ask.json()["mode"] == "local_retrieval"
     assert len(ask.json()["citations"]) >= 1
+
+
+def test_intelligence_soundbites_segment_edit_and_upload_edge_cases():
+    client = _create_test_client()
+    meetings = client.get("/api/meetings").json()["items"]
+    mid = meetings[0]["id"]
+
+    # 1. Conversation Intelligence (Talk Time, Smart Filters, Sentiment, Topics)
+    intel = client.get(f"/api/meetings/{mid}/intelligence")
+    assert intel.status_code == 200
+    intel_data = intel.json()
+    assert len(intel_data["speakers"]) >= 3
+    assert "questions" in intel_data["smart_filters"]
+    assert "positive_count" in intel_data["sentiment"]
+
+    # 2. Soundbites CRUD
+    sb_create = client.post(
+        f"/api/meetings/{mid}/soundbites",
+        json={"title": "Key Metric Clip", "start_time": 10.0, "end_time": 28.0, "speaker_name": "Komal Garg"},
+    )
+    assert sb_create.status_code == 201
+    sb_id = sb_create.json()["id"]
+    assert len(client.get(f"/api/meetings/{mid}/soundbites").json()) >= 1
+    assert client.delete(f"/api/soundbites/{sb_id}").status_code == 204
+
+    # 3. Inline transcript segment edit
+    segs = client.get(f"/api/meetings/{mid}/transcript").json()
+    seg_id = segs[0]["id"]
+    patch_res = client.patch(
+        f"/api/meetings/{mid}/transcript/{seg_id}",
+        json={"speaker_name": "Komal Garg", "text": "Edited transcript line for verification."},
+    )
+    assert patch_res.status_code == 200
+    assert patch_res.json()["text"] == "Edited transcript line for verification."
+
+    # 4. Upload edge cases (empty file, malformed JSON, >5 MB, 404 meeting)
+    assert client.post("/api/meetings/upload", files={"file": ("empty.txt", b"", "text/plain")}).status_code == 400
+    assert client.post("/api/meetings/upload", files={"file": ("bad.json", b"{not valid json", "application/json")}).status_code == 400
+    oversized = b"a" * (5 * 1024 * 1024 + 1)
+    assert client.post("/api/meetings/upload", files={"file": ("big.txt", oversized, "text/plain")}).status_code == 400
+    assert client.get("/api/meetings/999999").status_code == 404
+

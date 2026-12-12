@@ -6,9 +6,11 @@ import type {
   CommentItem,
   GlobalSearchResponse,
   MeetingDetail,
+  MeetingIntelligence,
   MeetingSummary,
   PaginatedMeetingsResponse,
   Participant,
+  Soundbite,
   Tag,
   TranscriptSegment,
 } from "@/types/meeting";
@@ -240,5 +242,47 @@ export const api = {
 
   getExportUrl(meetingId: number, format: "md" | "txt"): string {
     return `${API_BASE_URL}/api/meetings/${meetingId}/export?format=${format}`;
+  },
+
+  getIntelligence(meetingId: number): Promise<MeetingIntelligence> {
+    return request<MeetingIntelligence>(`/api/meetings/${meetingId}/intelligence`);
+  },
+
+  updateTranscriptSegment(
+    meetingId: number,
+    segmentId: number,
+    payload: { speaker_name?: string; text?: string }
+  ): Promise<TranscriptSegment> {
+    return request<TranscriptSegment>(
+      `/api/meetings/${meetingId}/transcript/${segmentId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  listSoundbites(meetingId: number): Promise<Soundbite[]> {
+    return request<Soundbite[]>(`/api/meetings/${meetingId}/soundbites`);
+  },
+
+  createSoundbite(
+    meetingId: number,
+    payload: {
+      title: string;
+      start_time: number;
+      end_time: number;
+      segment_id?: number | null;
+      speaker_name?: string | null;
+    }
+  ): Promise<Soundbite> {
+    return request<Soundbite>(`/api/meetings/${meetingId}/soundbites`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteSoundbite(soundbiteId: number): Promise<void> {
+    return request<void>(`/api/soundbites/${soundbiteId}`, { method: "DELETE" });
   },
 };

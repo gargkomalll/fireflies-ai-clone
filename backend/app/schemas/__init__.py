@@ -224,3 +224,67 @@ class AskAIResponse(BaseModel):
     answer: str
     mode: Literal["llm", "local_retrieval"]
     citations: list[AskAICitation]
+
+
+class TranscriptSegmentUpdate(BaseModel):
+    speaker_name: str | None = Field(default=None, min_length=1, max_length=120)
+    text: str | None = Field(default=None, min_length=1, max_length=10000)
+
+
+class SoundbiteCreate(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    start_time: float = Field(..., ge=0)
+    end_time: float = Field(..., gt=0)
+    segment_id: int | None = None
+    speaker_name: str | None = Field(default=None, max_length=120)
+
+
+class SoundbiteOut(BaseModel):
+    id: int
+    meeting_id: int
+    segment_id: int | None = None
+    title: str
+    speaker_name: str | None = None
+    start_time: float
+    end_time: float
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class SpeakerAnalytics(BaseModel):
+    speaker_name: str
+    talk_seconds: float
+    talk_percentage: float
+    word_count: int
+    wpm: int
+    segment_count: int
+
+
+class SmartFiltersOut(BaseModel):
+    questions: list[int]
+    metrics: list[int]
+    dates: list[int]
+    action_cues: list[int]
+
+
+class SentimentBreakdownOut(BaseModel):
+    positive_count: int
+    neutral_count: int
+    negative_count: int
+    positive_segment_ids: list[int]
+    neutral_segment_ids: list[int]
+    negative_segment_ids: list[int]
+
+
+class TopicKeywordOut(BaseModel):
+    term: str
+    count: int
+    segment_ids: list[int]
+
+
+class MeetingIntelligenceOut(BaseModel):
+    speakers: list[SpeakerAnalytics]
+    smart_filters: SmartFiltersOut
+    sentiment: SentimentBreakdownOut
+    topics: list[TopicKeywordOut]
