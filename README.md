@@ -6,20 +6,24 @@ A full-stack SaaS meeting intelligence workspace inspired by **Fireflies.ai**, b
 
 ## Core & Bonus Features
 
-- **Meetings Library (`/`)**
+- **Fireflies.ai Landing Page (`/`) & Workspace (`/meetings`)**
+  - Pixel-faithful Fireflies.ai landing experience at `/` with interactive feature tabs, FAQ accordion, AskFred helper widget, and direct `Open Workspace` / `Upload` CTAs into `/meetings`.
+- **Meetings Library (`/meetings`)**
   - Real-time DB-computed stat cards (Total Meetings, Total Recording Hours, Unique Participants, 7-Day Activity & Open Action Items).
   - Backend-powered search (meeting title, description, participant name), filters (participant, date range, source type, tag), sorting (`newest`, `oldest`, `duration_desc`, `title_asc`), and pagination.
   - Inline three-dot menu (`Open Detail`, `Edit Metadata`, `Export Markdown`, `Delete`) with confirmation modal.
 - **Meeting Detail Workspace (`/meetings/[id]`)**
-  - Split-panel layout on desktop (synced player + transcript on left; Summary / Action Items / Ask AI / Notes on right) and clean stacked tabs on mobile/tablet.
-  - Inline editable meeting title, participant pills, interactive tag assignment, and header export menu (`.md`, `.txt`, Print/PDF).
-- **Synced Simulated Audio Player & Interactive Transcript**
-  - Play/Pause, ±10s skip, interactive seek slider, and variable speed (`0.5x`–`2x`) driven by a single `useMeetingPlayer` source of truth.
-  - Clicking any transcript line or summary chapter seeks the player; playback highlights and auto-scrolls the active transcript segment into view (with an `Auto-scroll: On/Off` toggle).
-  - In-transcript search with highlighted matches, `n of N` counter, Next/Prev jump navigation, and speaker filter.
-- **AI Summary & Chapters**
-  - Meeting Overview, Key Takeaways, Topics Discussed, Decisions Made, and clickable Timestamped Chapters.
-  - Seeded summaries plus deterministic transcript extraction fallback for newly created/uploaded meetings (upgrades automatically if `OPENAI_API_KEY` is configured).
+  - Split-panel layout on desktop (synced player + transcript on left; Summary / Smart Search / Actions / Soundbites / Ask AI / Notes on right) and clean stacked tabs on mobile/tablet.
+  - Inline editable meeting title, participant pills, interactive tag assignment, Share modal, and header export menu (`.md`, `.txt`, Print/PDF).
+- **Synced Voice Player & Interactive Transcript**
+  - Play/Pause, ±10s skip, violet waveform scrubber, variable speed (`0.5x`–`2x`), Mute toggle, and Volume slider driven by `useMeetingPlayer`.
+  - Uses `window.speechSynthesis` (with distinct browser voices per speaker and Web Audio fallback) so meetings and Soundbite reels speak aloud in sync with the transcript.
+  - Clicking any transcript line or summary chapter seeks playback; playback highlights and auto-scrolls the active segment into view.
+  - In-transcript search (`n of N` + Prev/Next), speaker filter, and inline segment text/speaker editing (`PATCH /api/meetings/{id}/transcript/{segment_id}`).
+- **Smart Search, Soundbites & AI Summary**
+  - **Conversation Intelligence (`Smart Search`):** Deterministic speaker talk time & WPM bars, clickable AI Smart Filters (`Questions`, `Metrics`, `Dates`, `Action Cues`), Sentiment Breakdown tiles, and Topic Tracker keywords.
+  - **Soundbites & Reels:** Save custom timestamp ranges or clip transcript lines into SQLite `soundbites` and loop them in `AudioPlayer`.
+  - **AI Summary Lenses:** Overview, Key Takeaways, Topics Discussed, Decisions Made, clickable Chapters, and lens switcher (`Executive Brief`, `Sales / Discovery`, `Engineering Standup`, `Bullet Digest`) with deterministic fallback + optional `OPENAI_API_KEY`.
 - **Action Items Manager**
   - Create, edit, delete, filter (`All`, `Pending`, `In Progress`, `Completed`), cycle status, and assign priority/owner/due dates—all persisted in SQLite.
 - **Meeting CRUD & Transcript Upload**
@@ -44,11 +48,12 @@ A full-stack SaaS meeting intelligence workspace inspired by **Fireflies.ai**, b
 ```text
 fireflies-ai-clone/
 ├── frontend/
-│   ├── app/                  # App Router pages (/, /meetings/[id], /search, Coming Soon routes)
+│   ├── app/                  # App Router pages (/, /meetings, /meetings/[id], /search, /upcoming, /recordings, /playlists, /channels, /integrations, /team, /settings)
 │   ├── components/
-│   │   ├── detail/           # AudioPlayer, TranscriptPanel, SummarySection, ActionItemsSection, AskAIPanel, CommentsPanel
-│   │   ├── layout/           # AppShell, Sidebar, Header, GlobalSearchModal, ComingSoonPage
-│   │   ├── meetings/         # MeetingsLibrary, MeetingRow, MeetingFormModal, UploadTranscriptModal
+│   │   ├── detail/           # AudioPlayer, TranscriptPanel, SummarySection, ConversationIntelligencePanel, SoundbitesPanel, ActionItemsSection, AskAIPanel, CommentsPanel, ShareModal
+│   │   ├── landing/          # FirefliesLanding, LandingNavbar, LandingHero, LandingSections, FredMascot
+│   │   ├── layout/           # AppShell, Sidebar, Header, GlobalSearchModal
+│   │   ├── meetings/         # MeetingsLibrary, MeetingRow, MeetingFormModal, UploadTranscriptModal, AddToLiveMeetingModal
 │   │   └── ui/               # Modal, ConfirmDialog, Tabs, SearchBar, EmptyState, Skeleton
 │   ├── hooks/                # useMeetingPlayer, useToast, useTheme
 │   ├── lib/                  # Typed API client (api.ts) & formatters (format.ts)
@@ -59,7 +64,7 @@ fireflies-ai-clone/
 │   │   ├── models/           # SQLAlchemy relational models
 │   │   ├── schemas/          # Pydantic request/response schemas
 │   │   ├── routes/           # FastAPI endpoints (meetings, action_items, participants/search)
-│   │   ├── services/         # Meeting persistence & summary/AskAI services
+│   │   ├── services/         # Meeting persistence, summary/AskAI, and conversation intelligence services
 │   │   ├── utils/            # .txt / .vtt / .json transcript parsers
 │   │   ├── config.py
 │   │   ├── database.py
@@ -185,30 +190,48 @@ Open **http://localhost:3000** in your browser.
 
 ## Demo Walkthrough
 
-1. **Meetings Library (`/`):** View the 4 DB-computed stat cards and 8 seeded meetings.
-2. **Search & Filter:** Type `"Sprint"` in the library search bar or press `⌘K` / `Ctrl+K` for Global Search across quotes and action items.
-3. **Open Meeting:** Click **Weekly Product Team Sync** to open the split-panel detail workspace.
-4. **Click Transcript Line & Check Sync:** Click any transcript line around `02:00`, press **Play**, adjust speed (`1.5x`), and watch the active row highlight and auto-scroll.
-5. **Explore AI Summary & Chapters:** Click a chapter in the **Summary** tab and confirm the player and transcript jump to that exact timestamp.
-6. **Toggle Action Items:** Switch to **Action Items**, cycle a status from `Pending` → `In Progress` → `Completed`, add a new item, and refresh the page to confirm SQLite persistence.
-7. **Upload Transcript:** Return to `/`, click **Upload Transcript**, drop a `.txt`, `.vtt`, or `.json` file, and inspect the auto-parsed transcript and generated summary.
-8. **Delete Meeting:** Open the three-dot menu on your uploaded test meeting and confirm deletion; verify stat cards and SQLite rows update immediately.
+1. **Landing Page (`/`):** Explore the Fireflies.ai landing page and click **Open Workspace →** to enter `/meetings`.
+2. **Meetings Library (`/meetings`):** View the 4 DB-computed stat cards and 8 seeded meetings.
+3. **Search & Filter:** Type `"Sprint"` in the library search bar or press `⌘K` / `Ctrl+K` for Global Search across quotes and action items.
+4. **Open Meeting:** Click **Weekly Product Team Sync** to open the split-panel detail workspace.
+5. **Synced Voice Player & Transcript:** Click any transcript line, press **Play** to hear spoken voice synthesis per speaker, adjust speed (`1.5x`) or volume, and watch auto-scroll highlight the active segment.
+6. **Smart Search, Summary & Soundbites:** Switch summary lenses, click a chapter or Smart Search filter (`Questions`, `Metrics`, `Sentiment`), or clip a Soundbite to loop it.
+7. **Toggle Action Items:** Switch to **Actions**, cycle status (`Pending` → `In Progress` → `Completed`), add a new item, and refresh to confirm SQLite persistence.
+8. **Upload & Delete:** Click **Upload Transcript**, drop a `.txt`, `.vtt`, or `.json` file, inspect the parsed meeting, then delete it via the three-dot menu.
 
 ---
 
 ## Deployment (Render + Vercel)
 
-1. **Backend on Render:**
-   - Use the included `render.yaml` blueprint (root directory: `backend`).
-   - Mount a persistent disk at `/data` and set `DATABASE_URL=sqlite:////data/app.db` so SQLite persists across deploys. *(If deployed without a persistent disk on an ephemeral tier, FastAPI automatically creates tables and runs the idempotent `seed_database` on startup, though user-created edits reset on container restart.)*
-   - Set `CORS_ORIGINS` to your Vercel production URL (e.g. `https://your-app.vercel.app`).
-2. **Frontend on Vercel:**
-   - Import the repo in Vercel and set **Root Directory** to `frontend`.
-   - Set environment variable `NEXT_PUBLIC_API_URL` to your Render backend URL (e.g. `https://fireflies-clone-api.onrender.com`).
+### Step 1: Deploy Backend on Render
+1. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Web Service** (or **Blueprint** using `render.yaml`).
+2. Connect `gargkomalll/fireflies-ai-clone` and configure:
+   - **Root Directory:** `backend`
+   - **Runtime:** `Python 3`
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   - **Health Check Path:** `/api/health`
+3. **Environment Variables & SQLite Disk:**
+   - **Starter plan (persistent):** Add a Disk mounted at `/data` (`1 GB`) and set `DATABASE_URL=sqlite:////data/app.db`.
+   - **Free plan (ephemeral):** Set `DATABASE_URL=sqlite:///./fireflies.db` (tables & 8 seeded meetings auto-initialize on startup).
+   - Set `CORS_ORIGINS=http://localhost:3000` (we will add your Vercel URL in Step 3).
+4. Deploy and verify `https://<your-render-service>.onrender.com/api/health` returns `{"status":"ok",...}`.
+
+### Step 2: Deploy Frontend on Vercel
+1. Go to [vercel.com/new](https://vercel.com/new) and import `gargkomalll/fireflies-ai-clone`.
+2. Set **Root Directory** to `frontend` (Framework Preset: `Next.js`).
+3. Under **Environment Variables**, add:
+   - `NEXT_PUBLIC_API_URL=https://<your-render-service>.onrender.com` *(no trailing slash)*
+4. Click **Deploy** and copy your live Vercel URL (e.g. `https://fireflies-ai-clone.vercel.app`).
+
+### Step 3: Allow Vercel Origin in Render CORS
+1. In Render → **Environment**, update `CORS_ORIGINS` to:
+   `https://<your-vercel-app>.vercel.app,http://localhost:3000`
+2. Save changes (Render restarts automatically). Open your Vercel URL and confirm `/meetings` loads all 8 seeded meetings.
 
 ---
 
 ## Assumptions & Limitations
 
-- Single pre-authenticated workspace user (`Komal Garg`); authentication/SSO, live calendar bots, and real-time speech-to-text streaming are showcased as structured Coming Soon pages.
-- Playback uses a wall-clock simulated player synchronized to transcript timestamps unless an `audio_url` media source is supplied.
+- Single pre-authenticated workspace user (`Komal Garg`); authentication/SSO, live calendar bots, and real-time audio capture are showcased as structured workspace preview pages.
+- Voice playback uses the browser's `window.speechSynthesis` API (with a Web Audio tone fallback) synchronized to transcript timestamps unless an `audio_url` media source is supplied.
