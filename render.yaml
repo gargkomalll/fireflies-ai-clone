@@ -18,5 +18,5 @@ services:
         value: sqlite:////data/app.db
       - key: CORS_ORIGINS
         value: http://localhost:3000,https://your-vercel-app.vercel.app
-      - key: OPENAI_API_KEY
+      - key: GEMINI_API_KEY
         sync: false

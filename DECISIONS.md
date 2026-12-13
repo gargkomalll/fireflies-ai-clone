@@ -15,7 +15,7 @@
 - Clicking a transcript row, search match, AskFred citation, or summary chapter calls `seekTo(start_time)`, updating `currentTime` once and propagating highlights and `scrollIntoView` cleanly across all views. An `Auto-scroll` toggle prevents fighting the user if they manually scroll ahead during playback.
 
 ## 4. Zero-Dependency Summary & Ask AI Fallback
-- `generate_meeting_summary` and `answer_meeting_question` optionally call OpenAI when `OPENAI_API_KEY` is provided, but default to deterministic keyword/cue extraction and timestamped chapter chunking. This guarantees 100% reliability in offline tests, local grading, and zero-key deployments.
+- `generate_meeting_summary` and `answer_meeting_question` optionally call Gemini when `GEMINI_API_KEY` is provided, but default to deterministic keyword/cue extraction and timestamped chapter chunking. This guarantees 100% reliability in offline tests, local grading, and zero-key deployments.
 
 ## 5. SQLite Persistence & Cascade Integrity
 - SQLite leaves foreign-key constraints disabled by default on new connections. We attach a SQLAlchemy `connect` listener executing `PRAGMA foreign_keys=ON` so `ON DELETE CASCADE` reliably removes child segments, summaries, action items, comments, and tag links whenever a meeting is deleted.

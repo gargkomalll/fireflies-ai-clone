@@ -111,9 +111,37 @@ def _deterministic_summary(title: str, segments: list[dict], participants: list[
     }
 
 
+def _gemini_generate(prompt: str, *, response_json: bool = False) -> str:
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{settings.gemini_model}:generateContent"
+    )
+    payload: dict = {
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.2},
+    }
+    if response_json:
+        payload["generationConfig"]["responseMimeType"] = "application/json"
+
+    resp = httpx.post(
+        url,
+        params={"key": settings.gemini_api_key},
+        json=payload,
+        timeout=15.0,
+    )
+    resp.raise_for_status()
+    candidates = resp.json().get("candidates", [])
+    if not candidates:
+        raise ValueError("Gemini returned no candidates")
+    parts = candidates[0].get("content", {}).get("parts", [])
+    if not parts or not parts[0].get("text"):
+        raise ValueError("Gemini returned an empty response")
+    return parts[0]["text"].strip()
+
+
 def generate_meeting_summary(title: str, segments: list[dict], participants: list[str]) -> dict:
-    """Uses optional OpenAI key if configured; always falls back cleanly to deterministic summary."""
-    if settings.openai_api_key and segments:
+    """Uses an optional Gemini key if configured; always falls back cleanly to deterministic summary."""
+    if settings.gemini_api_key and segments:
         try:
             transcript_sample = "\n".join(
                 f"[{int(s['start_time'])}s] {s['speaker_name']}: {s['text']}" for s in segments[:60]
@@ -125,22 +153,11 @@ def generate_meeting_summary(title: str, segments: list[dict], participants: lis
                 "chapters (list of {{title, start_time, end_time, summary}} aligned to transcript seconds).\n\n"
                 f"Transcript:\n{transcript_sample}"
             )
-            resp = httpx.post(
-                "https://api.openai.com/v1/chat/completions",
-                headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-                json={
-                    "model": settings.openai_model,
-                    "response_format": {"type": "json_object"},
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.2,
-                },
-                timeout=15.0,
-            )
-            if resp.status_code == 200:
-                payload = json.loads(resp.json()["choices"][0]["message"]["content"])
-                if "overview" in payload and "chapters" in payload:
-                    payload["generated_by"] = "llm"
-                    return payload
+            response_text = _gemini_generate(prompt, response_json=True)
+            payload = json.loads(response_text)
+            if "overview" in payload and "chapters" in payload:
+                payload["generated_by"] = "llm"
+                return payload
         except Exception:
             pass
 
@@ -176,33 +193,18 @@ def answer_meeting_question(
         for s in top_segments
     ]
 
-    if settings.openai_api_key and segments:
+    if settings.gemini_api_key and segments:
         try:
             context_lines = "\n".join(
                 f"[{int(s['start_time'])}s] {s['speaker_name']}: {s['text']}" for s in top_segments
             )
-            resp = httpx.post(
-                "https://api.openai.com/v1/chat/completions",
-                headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-                json={
-                    "model": settings.openai_model,
-                    "messages": [
-                        {
-                            "role": "system",
-                            "content": f"You are AskFred, an assistant answering questions about the meeting '{title}'. Be concise and cite speakers.",
-                        },
-                        {
-                            "role": "user",
-                            "content": f"Overview: {overview}\n\nRelevant excerpts:\n{context_lines}\n\nQuestion: {question}",
-                        },
-                    ],
-                    "temperature": 0.2,
-                },
-                timeout=15.0,
+            prompt = (
+                f"You are AskFred, an assistant answering questions about the meeting '{title}'. "
+                "Be concise and cite speakers.\n\n"
+                f"Overview: {overview}\n\nRelevant excerpts:\n{context_lines}\n\nQuestion: {question}"
             )
-            if resp.status_code == 200:
-                answer_text = resp.json()["choices"][0]["message"]["content"].strip()
-                return {"answer": answer_text, "mode": "llm", "citations": citations}
+            answer_text = _gemini_generate(prompt)
+            return {"answer": answer_text, "mode": "llm", "citations": citations}
         except Exception:
             pass
 

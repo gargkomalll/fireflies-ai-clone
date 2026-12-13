@@ -19,7 +19,7 @@ A full-stack SaaS meeting intelligence workspace inspired by **Fireflies.ai**, b
   - In-transcript search with highlighted matches, `n of N` counter, Next/Prev jump navigation, and speaker filter.
 - **AI Summary & Chapters**
   - Meeting Overview, Key Takeaways, Topics Discussed, Decisions Made, and clickable Timestamped Chapters.
-  - Seeded summaries plus deterministic transcript extraction fallback for newly created/uploaded meetings (upgrades automatically if `OPENAI_API_KEY` is configured).
+  - Seeded summaries plus deterministic transcript extraction fallback for newly created/uploaded meetings (upgrades automatically if `GEMINI_API_KEY` is configured).
 - **Action Items Manager**
   - Create, edit, delete, filter (`All`, `Pending`, `In Progress`, `Completed`), cycle status, and assign priority/owner/due dates—all persisted in SQLite.
 - **Meeting CRUD & Transcript Upload**
@@ -175,8 +175,8 @@ Open **http://localhost:3000** in your browser.
 **`backend/.env`** (see `backend/.env.example`):
 - `DATABASE_URL=sqlite:///./fireflies.db`
 - `CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000`
-- `OPENAI_API_KEY=` *(optional; deterministic fallback runs if blank)*
-- `OPENAI_MODEL=gpt-4o-mini`
+- `GEMINI_API_KEY=` *(optional; deterministic fallback runs if blank)*
+- `GEMINI_MODEL=gemini-2.5-flash`
 
 **`frontend/.env.local`** (see `frontend/.env.example`):
 - `NEXT_PUBLIC_API_URL=http://localhost:8000`
